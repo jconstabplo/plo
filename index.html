@@ -1358,6 +1358,12 @@ td:has(>.rh-x){white-space:nowrap}
 #pwBox .pwhead{font-size:12.5px;background:#eef3ff;border:1px solid #c9d8f5;border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.4}
 #pwStep2 ol{font-size:12.5px;padding-left:18px;margin:6px 0 10px;line-height:1.5}
 .pwwait{display:none;font-size:12px;color:#1e3a8a;margin-top:6px}
+
+/* ===== update 18: phones and tablets ===== */
+#dfPhone{display:none;text-align:left;font-size:13px;line-height:1.45;background:#f4f7fd;border:1px solid #c9d8f5;border-radius:10px;padding:10px 12px;margin:10px 0}
+#dfPhone ol{margin:6px 0 4px 18px;padding:0}#dfPhone li{margin-bottom:6px}
+#dfPhone .btn{width:100%;justify-content:center;margin:6px 0 2px}
+#dfPhone .files{font-size:12px;background:#fff;border:1px solid #dde4f0;border-radius:6px;padding:6px 8px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -1370,6 +1376,16 @@ td:has(>.rh-x){white-space:nowrap}
     <div class="s" id="loginSub">Office of the Chief Prosecution Liaison Officer &middot; JCF</div>
     <div id="dfConnect" style="display:none">
       <div class="notice info" style="margin-top:0"><b>Connect to the PLO data.</b> The case data and the list of users are kept in the shared <b>PLO Reports Portal</b> folder on OneDrive, not in this page. Choose that folder once; next time it opens with one click.</div>
+      <div id="dfPhone"><b>On a phone or tablet</b> (first time only, steps 1 and 2):
+        <ol>
+          <li>Install the <b>Microsoft OneDrive</b> app and sign in with your JCF account.</li>
+          <li>In OneDrive, open <b>Shared</b>, find the <b>PLO Reports Portal</b> folder, tap <b>&hellip;</b> and choose <b>Add shortcut to My files</b>.
+            <a class="btn ghost" id="dfOpenOd" href="https://jcf1gov-my.sharepoint.com/personal/radcliffe_bromfield_jcf_gov_jm/Documents/PLO%20Reports%20Portal" target="_blank" rel="noopener">Open the PLO folder in OneDrive</a></li>
+          <li>Come back here and tap <b>Choose the PLO files from OneDrive</b>. In the list that opens, choose <b>OneDrive</b> (Android: tap &#9776; then OneDrive; iPhone/iPad: tap <b>Browse</b>, then OneDrive), open <b>PLO Reports Portal</b> and select these files:
+            <div class="files">PLO Portal Users.plousers<br>PLO Past Cases 2021-2025.plo<br>Daily Court Appearance Logs - History 2026.xlsx<br>Daily Court Appearance Logs - Live.xlsx<br>PLO Portal Password Changes.xlsx</div></li>
+        </ol>
+        <div style="font-size:12px;color:#45506a">iPhone: no OneDrive under Browse? Tap <b>&hellip;</b> at the top, then <b>Edit</b>, and turn OneDrive on. Don't select the guides or videos; they are large and not needed.</div>
+      </div>
       <button class="btn dfbig" id="dfAgain" style="display:none"></button>
       <button class="btn dfbig" id="dfAgainFiles" style="display:none">&#128194; Open the PLO data files I chose last time</button>
       <button class="btn dfbig" id="dfPick">&#128194; Choose the PLO Reports Portal folder</button>
@@ -5865,6 +5881,20 @@ function pwSetup(){
 }
 
 setTimeout(()=>{ try{ pwSetup(); }catch(e){ console.warn("password",e); } },0);
+
+
+/* ===== update 18: phones and tablets choose the files from OneDrive ===== */
+function isPhoneLike(){ const ua=navigator.userAgent||""; return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua)); }
+function phoneSetup(){ if(!isPhoneLike()) return; document.body.classList.add("phone-data");
+  const ph=$("dfPhone"); if(ph) ph.style.display="block";
+  const n=document.querySelector("#dfConnect .notice.info"); if(n) n.innerHTML="<b>Connect to the PLO data.</b> The case data and the list of users are kept in the shared <b>PLO Reports Portal</b> folder on OneDrive, not in this page. On a phone or tablet you choose the files from OneDrive each time you open the portal.";
+  ["dfPick","dfAgain","dfAgainFiles"].forEach(id=>{ const e=$(id); if(e){ e.style.setProperty("display","none","important"); } });
+  const f=$("dfPickFiles"); if(f){ f.classList.remove("ghost"); f.innerHTML="&#128194; Choose the PLO files from OneDrive<small>See step 3 above for which files</small>"; }
+  const inp=$("dfFiles"); if(inp) inp.removeAttribute("accept"); /* phones grey out unknown file types such as .plousers */
+  const h=document.querySelector(".dfhelp"); if(h) h.style.display="none";
+  new MutationObserver(()=>["dfPick","dfAgain","dfAgainFiles"].forEach(id=>{ const e=$(id); if(e&&e.style.display!=="none") e.style.setProperty("display","none","important"); })).observe($("dfConnect"),{subtree:true,attributes:true,attributeFilter:["style"]});
+}
+setTimeout(()=>{ try{ phoneSetup(); }catch(e){ console.warn("phone",e); } },0);
 
 /* ---------------- Wire up ---------------- */
 function init(){
