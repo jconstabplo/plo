@@ -1331,7 +1331,21 @@ table.dbtoc td.dots{width:auto}
 .fb-back::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.10),rgba(0,0,0,0) 18%);pointer-events:none}
 .fb-hidden{position:absolute!important;left:-30000px!important;top:0!important}
 @media print{ .fb-host{display:none!important} .fb-hidden{position:static!important;left:auto!important} .dbpg{box-shadow:none;margin:0;page-break-after:always;break-after:page} .dbpg:last-child{page-break-after:auto;break-after:auto} }
-@media print{ @page dbport{size:A4 portrait;margin:0} .dbpg{page:dbport} }
+@media print{ @page dbport{size:A4 portrait;margin:0} @page dbland{size:A4 landscape;margin:0} .dbpg{page:dbport} .dbpg.land{page:dbland} }
+.dbpg.land{width:1122px;height:793px;padding:30px 44px 48px}
+.dbpg.land .dbf{left:44px;right:44px;bottom:16px}
+.dbmap{margin:4px 0 6px;border:1px solid #dfe4ee;border-radius:6px;background:#f8fafd}
+table.dbmt{font-size:10.5px}table.dbmt th,table.dbmt td{padding:2px 5px}
+.dbog{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px 18px;margin-top:10px}
+.dbog .hqcatbox label{display:flex;gap:6px;align-items:flex-start}
+.dbopts summary{cursor:pointer;padding:4px 0}
+.rh-x{all:unset;cursor:pointer;display:none;width:16px;height:16px;line-height:15px;text-align:center;border-radius:50%;background:#fde2e2;color:#b91c1c;font-size:11px;font-weight:900;margin-right:5px;vertical-align:1px}
+.rh-x::before{content:"\2715"}
+tr:hover>td>.rh-x{display:inline-block}
+@media (hover:none){ .rh-x{display:inline-block;opacity:.7} }
+tr.tt-hid{display:none!important}
+.rh-bar{font-size:12px;color:#8b0a1f;background:#fff1f2;border:1px solid #fecdd3;border-radius:6px;padding:4px 8px;margin:4px 0}
+@media print{ .rh-x,.rh-bar{display:none!important} }
 </style>
 </head>
 <body>
@@ -1530,6 +1544,16 @@ table.dbtoc td.dots{width:auto}
           <div class="fld" style="min-width:220px"><label for="dbPrepN">Prepared by</label><input type="text" id="dbPrepN" list="prepNames" style="min-width:0"><input type="text" id="dbPrepT" list="prepTitles" style="min-width:0;margin-top:6px" title="Title"></div>
           <div class="fld" style="flex:1;min-width:260px"><label for="dbNote">Your comments (optional, printed in the brief)</label><textarea id="dbNote" rows="2" placeholder="e.g. Matters to watch next week"></textarea></div>
         </div>
+        <details class="dbopts" style="margin-top:12px"><summary><b>What to show</b> <span class="hint" style="font-weight:400">(sections, categories, sentence bands and the map; the portal remembers your choices)</span></summary>
+          <div class="dbog">
+            <div><b>Sections</b><div class="hqcatbox" id="dbSecs" style="grid-template-columns:1fr"></div></div>
+            <div><b>Serious crimes before the courts</b><div class="hint" style="font-size:12px">Categories counted in the table, chart and key points.</div><div class="hqcatbox" id="dbSerCats"></div></div>
+            <div><b>Notable convictions: categories</b><div class="hqcatbox" id="dbConvCats"></div></div>
+            <div><b>Notable convictions: sentence bands</b><div class="hqcatbox" id="dbBands" style="grid-template-columns:1fr"></div></div>
+            <div><b>Cases that did not end in a conviction</b><div class="hqcatbox" id="dbFailCats"></div><div class="fld" style="margin-top:6px"><label for="dbFailN">Main cases to list</label><select id="dbFailN"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option></select></div></div>
+            <div><b>Map: show at each court</b><div class="hqcatbox" id="dbMapMet" style="grid-template-columns:1fr"></div><div class="fld" style="margin-top:6px"><label for="dbMapAll">Offences on the map</label><select id="dbMapAll"><option value="ser">Serious crime categories chosen</option><option value="all">All offences</option></select></div></div>
+          </div>
+        </details>
       </div>
       <div id="dbBook" class="fb-host"></div>
       <div id="dbDoc"></div>
@@ -5458,7 +5482,7 @@ function ttApplyDom(t){ const hr=ttHeadRow(t); if(!hr) return; const s=ttState(t
   let order=data.slice(); if(s.dir) { const keyed=order.map(r=>{ const c=ttCellAt(r,s.col); return [r,ttVal(c?(c.dataset.sort||c.textContent):"")]; }); keyed.sort((a,b)=>{ const x=ttCmp(a[1],b[1]); return x?(x*(a[1]==null||b[1]==null?1:s.dir)):(+a[0].dataset.tto)-(+b[0].dataset.tto); }); order=keyed.map(x=>x[0]); }
   else order.sort((a,b)=>(+a.dataset.tto)-(+b.dataset.tto));
   TT.busy=true; const frag=document.createDocumentFragment(); order.forEach(r=>frag.appendChild(r)); fixed.forEach(r=>frag.appendChild(r)); tb.appendChild(frag); TT.busy=false;
-  t.dataset.ttShown=shown; t.dataset.ttTotal=data.length; ttCount(t); }
+  t.dataset.ttShown=shown; t.dataset.ttTotal=data.length; ttCount(t); if(rhEligible(t)) rhApply(t); }
 function ttCount(t){ const b=t.querySelector(".tt-fbtn"); if(!b) return; const s=ttState(t), on=Object.values(s.f).some(Boolean);
   b.classList.toggle("on",on||s.open); const n=t.dataset.ttShown, tot=t.dataset.ttTotal; b.title=on&&n!=null?`Filtering: ${n} of ${tot} rows shown. Click to hide or show the column filters`:"Filter the columns"; b.innerHTML=on&&n!=null?`&#9207;<small>${n}</small>`:"&#9207;"; }
 /* paged tables (Search all years, Police officers): the page sorts and filters all its data */
@@ -5468,7 +5492,7 @@ function ttView(id,arr,getters){ const s=TT.st.get(id); if(!s||(!s.dir&&!Object.
   if(fs.length) out=out.filter(x=>fs.every(([col,q])=>ttMatch(getters[col](x),q)));
   if(s.dir&&getters[s.col]){ const keyed=out.map((x,i)=>[x,ttVal(getters[s.col](x)),i]); keyed.sort((a,b)=>{ const r=ttCmp(a[1],b[1]); return r?(a[1]==null||b[1]==null?r:r*s.dir):a[2]-b[2]; }); out=keyed.map(x=>x[0]); }
   c[id]={src:arr,sig,out}; return out; }
-function ttDecorate(t){ const hr=ttHeadRow(t); if(!hr||!ttUsable(t)) return; const s=ttState(t), {cols,n}=ttCols(hr), hook=TT.hooks[t.id];
+function ttDecorate(t){ if(t.closest("#hqDoc,#dbDoc")) return; const hr=ttHeadRow(t); if(!hr||!ttUsable(t)) return; const s=ttState(t), {cols,n}=ttCols(hr), hook=TT.hooks[t.id];
   if(!hr.dataset.ttd){ hr.dataset.ttd=1; t.classList.add("tt");
     for(const x of cols){ if(x.span!==1||x.c.classList.contains("nosort")||x.c.querySelector("input,select")||!x.c.textContent.trim()) continue; x.c.classList.add("tt-s"); x.c.dataset.ttc=x.col; x.c.setAttribute("aria-sort","none"); }
     const last=cols[cols.length-1].c; if(!last.querySelector(".tt-fbtn")){ const b=document.createElement("button"); b.type="button"; b.className="tt-fbtn noprint"; b.innerHTML="&#9207;"; b.title="Filter the columns"; last.appendChild(b); }
@@ -5481,9 +5505,29 @@ function ttFilterRow(t,show){ const hr=ttHeadRow(t); if(!hr) return; const s=ttS
   fr.innerHTML=cols.map(x=>`<td${x.span>1?` colspan="${x.span}"`:""}>${x.span===1?`<input type="search" data-ttf="${x.col}" placeholder="Filter…" value="${esc(s.f[x.col]||"")}" title="Type part of a word. Start with ! for 'does not contain', = for an exact match, or > / < for numbers and dates (e.g. >01-Dec-2026)">`:""}</td>`).join("");
   (t.tHead||hr.parentNode).appendChild(fr); }
 function ttRerender(t){ const h=TT.hooks[t.id]; if(h){ const f=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.ttf:null; h.render(); const t2=document.getElementById(t.id); if(t2){ ttDecorate(t2); if(f!=null){ const i=t2.querySelector(`[data-ttf="${f}"]`); if(i){ i.focus(); const v=i.value; i.setSelectionRange(v.length,v.length); } } } } else ttApplyDom(t); }
-function ttScan(){ document.querySelectorAll(TT_SEL).forEach(t=>{ try{ if(t.offsetParent!==null||t.closest(".view.on,#mcard,#modal")) ttDecorate(t); }catch(e){} }); }
+function ttScan(){ document.querySelectorAll(TT_SEL+",table.dbt").forEach(t=>{ try{ const inDoc=!!t.closest("#hqDoc,#dbDoc"), seen=t.offsetParent!==null||!!t.closest(".view.on,#mcard,#modal");
+  if(!inDoc&&seen&&!t.classList.contains("dbt")) ttDecorate(t); if((seen||inDoc)&&rhEligible(t)) rhApply(t); }catch(e){} }); }
+/* ---------- hide a row (case listings): numbering adjusts, hidden rows do not print ---------- */
+const RH={hid:new Map()};
+function rhNumCol(t){ const hr=ttHeadRow(t); return !!(hr&&hr.cells[0]&&hr.cells[0].textContent.replace(/[\u23F7\d]/g,"").trim()==="#"); }
+function rhSig(t,tr){ const cs=[...tr.cells].slice(rhNumCol(t)?1:0); return cs.map(c=>c.textContent.trim()).join("|").slice(0,400); }
+function rhEligible(t){ if(t.closest("#hqDoc,#dbDoc")) return t.classList.contains("hql")||t.classList.contains("dbl"); const hr=ttHeadRow(t); return !!(hr&&[...hr.cells].some(c=>/accused/i.test(c.textContent))); }
+function rhApply(t){ const hr=ttHeadRow(t); if(!hr) return; const key=ttKey(t), set=RH.hid.get(key)||new Set(); let hid=0;
+  for(const r of ttBody(t,hr)){ if(ttIsFixed(r)||!r.cells.length) continue; const c0=r.cells[0];
+    if(!c0.querySelector(".rh-x")){ const b=document.createElement("button"); b.type="button"; b.className="rh-x noprint"; b.setAttribute("aria-label","Hide this row"); b.title="Hide this row (it will not print)"; b.setAttribute("data-html2canvas-ignore","true"); c0.prepend(b); }
+    const h=set.has(rhSig(t,r)); if(r.classList.contains("tt-hid")!==h) r.classList.toggle("tt-hid",h); if(h) hid++; }
+  if(rhNumCol(t)){ let n=0; for(const r of ttBody(t,hr)){ if(ttIsFixed(r)||!r.cells.length||r.classList.contains("tt-hid")||r.style.display==="none") continue; n++; const c=r.cells[0], b=c.querySelector(".rh-x"), txt=[...c.childNodes].filter(x=>x!==b).map(x=>x.textContent).join("");
+      if(txt!==String(n)){ [...c.childNodes].forEach(x=>{ if(x!==b) x.remove(); }); c.append(String(n)); } } }
+  let bar=t.previousElementSibling&&t.previousElementSibling.classList.contains("rh-bar")?t.previousElementSibling:null;
+  if(hid&&!bar){ bar=document.createElement("div"); bar.className="rh-bar noprint"; bar.setAttribute("data-html2canvas-ignore","true"); t.before(bar); }
+  if(bar){ const html=hid?`${hid} row${hid===1?"":"s"} hidden (not printed) · <a href="#" class="rh-all">Show all</a>`:""; if(bar.innerHTML!==html) bar.innerHTML=html; bar.style.display=hid?"":"none"; } }
+function rhSetup(){ document.addEventListener("click",e=>{ const x=e.target.closest(".rh-x"), all=e.target.closest(".rh-all"); if(!x&&!all) return; e.preventDefault(); e.stopPropagation();
+  let t; if(x){ const tr=x.closest("tr"); t=tr.closest("table"); const key=ttKey(t); const set=RH.hid.get(key)||new Set(); set.add(rhSig(t,tr)); RH.hid.set(key,set); }
+  else { t=all.closest(".rh-bar").nextElementSibling; RH.hid.delete(ttKey(t)); }
+  rhApply(t); Object.keys(FB).forEach(k=>{ if(k!=="_keys"&&FB[k]&&FB[k].doc&&FB[k].doc.contains(t)) FB[k].dirty=true; }); },true); }
 let ttRaf=0; function ttSoon(){ if(TT.busy||ttRaf) return; ttRaf=requestAnimationFrame(()=>{ ttRaf=0; ttScan(); }); }
 function ttSetup(){
+  rhSetup();
   TT.hooks.pcTbl={render:()=>pcTable()}; TT.hooks.poTbl={render:()=>poTable()};
   document.addEventListener("click",e=>{ const fb=e.target.closest(".tt-fbtn"); if(fb){ e.preventDefault(); e.stopPropagation(); const t=fb.closest("table"); const s=ttState(t); s.open=!t.querySelector("tr.tt-frow"); ttFilterRow(t,s.open); if(!s.open&&Object.values(s.f).some(Boolean)){ s.f={}; ttRerender(t); } ttCount(t); if(s.open){ const i=t.querySelector("tr.tt-frow input"); if(i) i.focus(); } return; }
     const th=e.target.closest("th.tt-s"); if(!th||e.target.closest("a,button,input,select,label")) return; const t=th.closest("table"); if(!t||!t.classList.contains("tt")) return;
@@ -5522,10 +5566,27 @@ function prepFill(nId,tId,onchg){ const n=$(nId), t=$(tId); if(!n||!t) return; c
 function prepSync(){ const p=prepGet(); [["dbPrepN","dbPrepT"],["hqPrepN","hqPrepT"]].forEach(([a,b])=>{ if($(a)) $(a).value=p.n; if($(b)) $(b).value=p.t; }); }
 function dbWeek(off){ const t=todayDn(), w=dow(t); let mon=t-((w+6)%7); if(off) mon-=7*off; return [mon,mon+4]; }
 function dbDefault(){ const w=dow(todayDn()); return dbWeek(w===5||w===6||w===0?0:1); }
+const DB_SECS=[["kp","Key points"],["fig","The week in figures"],["ser","Serious crimes before the courts"],["conv","Notable convictions"],["fail","Serious cases that did not end in a conviction"],["map","Map: disposals and convictions by court"]];
+const DB_MAPMET=[["disp","Disposals"],["conv","Convictions"],["app","Appearances"],["bail","Bail offered"],["rem","Remanded"],["bw","Bench warrants issued"]];
+const dbOpt=(k,def)=>hqList("plo.db"+k,def);
+function dbChecks(id,key,items,def,lab){ const cur=dbOpt(key,def), el=$(id); if(!el) return;
+  el.innerHTML=`<div class="hqcb-act"><a href="#" data-a="all">All</a> · <a href="#" data-a="none">None</a></div>`+items.map(([v,l])=>`<label><input type="checkbox" value="${esc(v)}"${cur.includes(v)?" checked":""}> ${esc(l||v)}</label>`).join("");
+  const save=()=>{ lsSet("plo.db"+key,JSON.stringify([...el.querySelectorAll("input:checked")].map(i=>i.value))); clearTimeout(DB.ot); DB.ot=setTimeout(dbBuild,350); };
+  el.querySelectorAll("input").forEach(i=>i.onchange=save);
+  el.querySelectorAll("[data-a]").forEach(x=>x.onclick=e=>{ e.preventDefault(); el.querySelectorAll("input").forEach(i=>i.checked=x.dataset.a==="all"); save(); }); }
 function dbSetup(){ if(DB.ui) return; DB.ui=true;
   const [a,b]=dbDefault(); $("dbFrom").value=fmt.iso(a); $("dbTo").value=fmt.iso(b);
   $("dbTo2").value=lsGet("plo.dbTo",DB_TO_DEF); $("dbNote").value="";
   prepFill("dbPrepN","dbPrepT",dbBuild);
+  const cats=HQ_ALLCATS().map(c=>[c,c]);
+  dbChecks("dbSecs","Secs",DB_SECS,DB_SECS.map(x=>x[0]));
+  dbChecks("dbSerCats","SerCats",cats,PRIORITY);
+  dbChecks("dbConvCats","ConvCats",cats,PRIORITY);
+  dbChecks("dbBands","Bands",SENT_BANDS.map(b=>[b,b]),SENT_BANDS.filter(b=>!/not stated|non-custodial|suspended/i.test(b)));
+  dbChecks("dbFailCats","FailCats",cats,PRIORITY);
+  dbChecks("dbMapMet","MapMet",DB_MAPMET,["disp","conv"]);
+  $("dbFailN").value=lsGet("plo.dbFailN","15"); $("dbFailN").onchange=()=>{ lsSet("plo.dbFailN",$("dbFailN").value); dbBuild(); };
+  $("dbMapAll").value=lsGet("plo.dbMapAll","ser"); $("dbMapAll").onchange=()=>{ lsSet("plo.dbMapAll",$("dbMapAll").value); dbBuild(); };
   $("dbThis").onclick=()=>{ const [x,y]=dbWeek(0); $("dbFrom").value=fmt.iso(x); $("dbTo").value=fmt.iso(y); dbBuild(); };
   $("dbLast").onclick=()=>{ const [x,y]=dbWeek(1); $("dbFrom").value=fmt.iso(x); $("dbTo").value=fmt.iso(y); dbBuild(); };
   $("dbGo").onclick=dbBuild; $("dbPrint").onclick=dbPrint; $("dbMail").onclick=dbMail;
@@ -5536,58 +5597,89 @@ function dbSetup(){ if(DB.ui) return; DB.ui=true;
 function dbData(){
   const from=isoToDn($("dbFrom").value), to=isoToDn($("dbTo").value); if(from==null||to==null||to<from) return null;
   const R=S.rows, P=R.filter(r=>r.dateN>=from&&r.dateN<=to), PP=R.filter(r=>r.dateN>=from-7&&r.dateN<=to-7);
-  return {from,to,P,PP,cats:hqConvCats(),bands:hqBands()};
+  return {from,to,P,PP,secs:dbOpt("Secs",DB_SECS.map(x=>x[0])),ser:dbOpt("SerCats",PRIORITY),cc:dbOpt("ConvCats",PRIORITY),bands:dbOpt("Bands",SENT_BANDS),fc:dbOpt("FailCats",PRIORITY),mm:dbOpt("MapMet",["disp","conv"]),failN:+lsGet("plo.dbFailN","15")||15,mapAll:lsGet("plo.dbMapAll","ser")==="all"};
 }
-function dbFig(rows){ return {ap:rows.length,nw:rows.filter(r=>r.newCase).length,ds:rows.filter(r=>r.disposed).length,cv:rows.filter(r=>r.convicted).length,
-  bail:rows.filter(r=>r.isBail).length,rem:rows.filter(r=>/remand/i.test(r.status||"")).length,bw:rows.filter(r=>/bench warrant (issued|ordered)/i.test((r.court||"")+" "+(r.status||""))).length}; }
+const DB_IS={app:r=>true,disp:r=>r.disposed,conv:r=>r.convicted,bail:r=>r.isBail,rem:r=>/remand/i.test(r.status||""),bw:r=>/bench warrant (issued|ordered)/i.test((r.court||"")+" "+(r.status||""))};
+function dbFig(rows){ return {ap:rows.length,nw:rows.filter(r=>r.newCase).length,ds:rows.filter(r=>r.disposed).length,cv:rows.filter(r=>r.convicted).length,bail:rows.filter(DB_IS.bail).length,rem:rows.filter(DB_IS.rem).length,bw:rows.filter(DB_IS.bw).length}; }
 function dbChg(a,b){ if(!a&&!b) return "–"; if(!b) return "new"; const p=Math.round((a-b)/b*100); return p>0?`▲ ${p}%`:p<0?`▼ ${Math.abs(p)}%`:"no change"; }
 const s_=(n,one,many)=>n===1?one:many;
+/* court locations for the brief's map */
+function dbLoc(r){ const c=mapCourt(r.courtIn||""); if(c.site>=0){ const s=MAP_SITES[c.site]; return {k:s[1],lab:s[1],lat:s[2],lon:s[3],reg:c.reg}; }
+  let reg=c.reg; if(reg===255) reg=mapDivReg(r.unit); if(reg===255) return null; const id=MAP_REG[reg][0], st=MAP_SEAT[id]; return {k:id,lab:id==="ksa"?"Kingston & St. Andrew":st[0],lat:st[1],lon:st[2],reg}; }
+function dbMapSvg(rows,mm){
+  const g=JAMGEO, byName=Object.fromEntries(g.p.map(p=>[p.n,p])), met=mm.length?mm:["disp"], m0=met[0], lab=Object.fromEntries(DB_MAPMET);
+  const per=MAP_REG.map(()=>0), loc=new Map(), courts=new Map();
+  for(const r of rows){ const L=dbLoc(r); if(!L) continue; if(DB_IS[m0](r)) per[L.reg]++;
+    let o=loc.get(L.k); if(!o){ o={...L,v:Object.fromEntries(met.map(k=>[k,0]))}; loc.set(L.k,o); } met.forEach(k=>{ if(DB_IS[k](r)) o.v[k]++; });
+    const cn=(r.courtIn||"Court not stated").trim(); let c=courts.get(cn); if(!c){ c={n:cn,v:Object.fromEntries(met.map(k=>[k,0]))}; courts.set(cn,c); } met.forEach(k=>{ if(DB_IS[k](r)) c.v[k]++; }); }
+  const mx=Math.max(1,...per), L=[...loc.values()].filter(o=>met.some(k=>o.v[k])), lmx=Math.max(1,...L.map(o=>o.v[m0]));
+  const regs=MAP_REG.map(([id,lb,parts],i)=>{ const ps=parts.map(n=>byName[n]).filter(Boolean); const c=ps.length>1?ps.find(p=>p.n==="St. Andrew"):ps[0]; return {id,lb,d:ps.map(p=>p.d).join(""),cx:c.cx,cy:c.cy,v:per[i]}; });
+  const nudge={ksa:[16,-10],han:[0,-4],sja:[0,4],sth:[8,6],por:[6,4],sel:[-4,0],cla:[-6,0]};
+  const placed=[]; const hit=(a)=>placed.some(b=>!(a[2]<b[0]||a[0]>b[2]||a[3]<b[1]||a[1]>b[3]))||a[0]<2||a[2]>g.W-2||a[1]<0||a[3]>g.H+44;
+  regs.forEach(r=>{ const [dx,dy]=nudge[r.id]||[0,0]; const w=r.lb.length*6.2+8; placed.push([r.cx+dx-w/2,r.cy+dy-14,r.cx+dx+w/2,r.cy+dy+2]); });
+  const pins=L.sort((a,b)=>b.v[m0]-a.v[m0]).map(o=>{ const [x,y]=mapXY(o.lat,o.lon), rad=5+10*Math.sqrt((o.v[m0]||0)/lmx);
+    const lines=[o.lab,met.filter(k=>o.v[k]).map(k=>`${lab[k]} ${o.v[k]}`).join(" · ")||"–"], w=Math.max(...lines.map(t=>t.length))*5.6+10, h=26;
+    let box=null; for(const [ox,oy] of [[rad+4,-h/2],[-rad-4-w,-h/2],[-w/2,-rad-4-h],[-w/2,rad+4],[rad+4,-h-2],[rad+4,2],[-rad-4-w,-h-2],[-rad-4-w,2],[rad+14,-h/2],[-rad-14-w,-h/2]]){ const bx=[x+ox,y+oy,x+ox+w,y+oy+h]; if(!hit(bx)){ box=bx; break; } }
+    if(!box) box=[x+rad+4,y-h/2,x+rad+4+w,y+h/2]; placed.push(box);
+    const lx=(box[0]+box[2])/2, ly=(box[1]+box[3])/2; const ax=Math.max(box[0],Math.min(x,box[2])), ay=Math.max(box[1],Math.min(y,box[3]));
+    return `<line x1="${x}" y1="${y}" x2="${ax}" y2="${ay}" stroke="#0F2A5C" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="${rad.toFixed(1)}" fill="#C8102E" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/><rect x="${box[0]}" y="${box[1]}" width="${w}" height="${h}" rx="3" fill="#fff" fill-opacity=".92" stroke="#9aa5bb" stroke-width=".6"/><text x="${lx}" y="${ly-2}" text-anchor="middle" font-size="9" font-weight="700" fill="#0F2A5C">${esc(lines[0])}</text><text x="${lx}" y="${ly+9}" text-anchor="middle" font-size="8.4" fill="#222">${esc(lines[1])}</text>`; }).join("");
+  const svg=`<svg viewBox="0 0 ${g.W} ${g.H+46}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;font-family:Arial,Helvetica,sans-serif">
+   <g transform="translate(0,14)">${regs.map(r=>`<path d="${r.d}" fill="${mapColor(r.v,mx)}" stroke="#fff" stroke-width="1.2"/>`).join("")}
+   ${regs.map(r=>{ const [dx,dy]=nudge[r.id]||[0,0]; return `<text x="${r.cx+dx}" y="${r.cy+dy-2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${r.v/mx>.55?"#fff":"#0F2A5C"}">${esc(r.lb)}</text>`; }).join("")}
+   ${pins}</g></svg>`;
+  const ct=[...courts.values()].filter(c=>met.some(k=>c.v[k])).sort((a,b)=>b.v[m0]-a.v[m0]||a.n.localeCompare(b.n));
+  return {svg,ct,met,m0,lab,mx};
+}
 function dbBuild(){
   const D=dbData(), out=$("dbDoc"); if(!D){ out.innerHTML=`<div class="empty">Choose a valid week.</div>`; fbClose("db"); return; }
   if(!S.rows.length){ out.innerHTML=`<div class="empty">Load the responses first (Data source).</div>`; fbClose("db"); return; }
-  const F=dbFig(D.P), G=dbFig(D.PP), cats=D.cats, prep=prepGet();
-  const ser=cats.map(c=>{ const x=D.P.filter(r=>catOf(r)===c); return {c,ap:x.length,nw:x.filter(r=>r.newCase).length,ds:x.filter(r=>r.disposed).length,cv:x.filter(r=>r.convicted).length}; }).filter(x=>x.ap);
-  const sAll=D.P.filter(r=>cats.includes(catOf(r))), sF=dbFig(sAll);
-  const conv=D.P.filter(r=>r.convicted&&cats.includes(catOf(r))&&D.bands.includes(sentenceBand(r))).sort((a,b)=>SENT_BANDS.indexOf(sentenceBand(a))-SENT_BANDS.indexOf(sentenceBand(b))||cats.indexOf(catOf(a))-cats.indexOf(catOf(b))||a.dateN-b.dateN);
-  const nonc=D.P.filter(r=>r.disposed&&!r.convicted&&cats.includes(catOf(r)));
+  const F=dbFig(D.P), G=dbFig(D.PP), prep=prepGet(), on=k=>D.secs.includes(k);
+  const ser=D.ser.map(c=>{ const x=D.P.filter(r=>catOf(r)===c); return {c,ap:x.length,nw:x.filter(r=>r.newCase).length,ds:x.filter(r=>r.disposed).length,cv:x.filter(r=>r.convicted).length}; }).filter(x=>x.ap);
+  const sAll=D.P.filter(r=>D.ser.includes(catOf(r))), sF=dbFig(sAll);
+  const conv=D.P.filter(r=>r.convicted&&D.cc.includes(catOf(r))&&D.bands.includes(sentenceBand(r))).sort((a,b)=>SENT_BANDS.indexOf(sentenceBand(a))-SENT_BANDS.indexOf(sentenceBand(b))||D.cc.indexOf(catOf(a))-D.cc.indexOf(catOf(b))||a.dateN-b.dateN);
+  const nonc=D.P.filter(r=>r.disposed&&!r.convicted&&D.fc.includes(catOf(r))).sort((a,b)=>D.fc.indexOf(catOf(a))-D.fc.indexOf(catOf(b))||a.dateN-b.dateN);
   const grp={}; nonc.forEach(r=>{ const g=nonConvGroup(r); grp[g]=(grp[g]||0)+1; }); const gk=Object.keys(grp).sort((a,b)=>grp[b]-grp[a]);
   const pol=new Set(D.P.filter(r=>/police/i.test(r.calling||"")).map(r=>low(r.accused))).size;
   const per=`${fmt.mid(D.from)} to ${fmt.mid(D.to)}`;
   const kp=[]; kp.push(`<b>${nf(F.ap)}</b> court appearances were recorded island-wide (${dbChg(F.ap,G.ap)} on the previous week), with <b>${nf(F.ds)}</b> ${s_(F.ds,"disposal","disposals")} and <b>${nf(F.cv)}</b> ${s_(F.cv,"conviction","convictions")}.`);
   if(ser.length){ const top=ser.slice().sort((a,b)=>b.ap-a.ap)[0]; kp.push(`Serious crimes accounted for <b>${nf(sF.ap)}</b> appearances; <b>${esc(top.c)}</b> was the largest category (${nf(top.ap)}).`); }
-  if(conv.length) kp.push(`<b>${nf(conv.length)}</b> notable ${s_(conv.length,"conviction","convictions")}; the most severe sentence band was <b>${esc(sentenceBand(conv[0]))}</b> (${esc(catOf(conv[0]))}, ${esc(conv[0].courtIn||"")}).`); else kp.push("No notable convictions were recorded in the priority categories this week.");
-  if(nonc.length) kp.push(`<b>${nf(nonc.length)}</b> serious ${s_(nonc.length,"matter was","matters were")} disposed without a conviction, mainly <i>${esc(gk[0])}</i> (${nf(grp[gk[0]])}).`);
+  if(on("conv")){ if(conv.length) kp.push(`<b>${nf(conv.length)}</b> notable ${s_(conv.length,"conviction","convictions")}; the most severe sentence band was <b>${esc(sentenceBand(conv[0]))}</b> (${esc(catOf(conv[0]))}, ${esc(conv[0].courtIn||"")}).`); else kp.push("No notable convictions were recorded in the chosen categories this week."); }
+  if(on("fail")&&nonc.length) kp.push(`<b>${nf(nonc.length)}</b> serious ${s_(nonc.length,"matter was","matters were")} disposed without a conviction, mainly <i>${esc(gk[0])}</i> (${nf(grp[gk[0]])}).`);
   if(pol) kp.push(`<b>${nf(pol)}</b> police ${s_(pol,"officer","officers")} appeared before the court as accused this week.`);
   const note=$("dbNote").value.trim(), to=$("dbTo2").value.trim().split(/\r?\n/).filter(Boolean);
   const head=`<div class="dbh"><img src="${lsGet("plo.logo","")||JCF_CREST}" alt=""><div><div class="dbt1">JAMAICA CONSTABULARY FORCE</div><div class="dbt2">Office of the Chief Prosecution Liaison Officer · c/o CIB HQ</div><div class="dbt3">PLO WEEKLY BRIEF</div></div><img src="${SEAL_HI}" alt=""></div>`;
   const rowsF=[["Court appearances","ap"],["New matters","nw"],["Disposals","ds"],["Convictions","cv"],["Bail offers","bail"],["Remanded in custody","rem"],["Bench warrants issued","bw"]];
-  /* page bodies (cover and contents are added after) */
-  const pages=[];
-  pages.push({sec:["1. Key points","2. The week in figures"],html:`${head}
-   <table class="dbm"><tr><td>To:</td><td>${to.map(esc).join("<br>")}</td></tr><tr><td>From:</td><td>${esc(prep.n)}, ${esc(prep.t)}</td></tr><tr><td>Date:</td><td>${esc(fmt.long(todayDn()))}</td></tr><tr><td>Subject:</td><td><b>Serious crimes before the courts and notable convictions, ${esc(per)}</b></td></tr></table>
-   <h3>1. Key points</h3><ul class="dbk">${kp.map(x=>`<li>${x}</li>`).join("")}</ul>${note?`<div class="dbn"><b>${esc(prep.t)}'s comments:</b> ${br(note)}</div>`:""}
-   <h3>2. The week in figures</h3>
-   <table class="dbt"><thead><tr><th class="l">Island-wide</th><th>This week</th><th>Previous week</th><th>Change</th><th>Serious crimes this week</th></tr></thead><tbody>${rowsF.map(([l,k])=>`<tr><td class="l">${l}</td><td><b>${nf(F[k])}</b></td><td>${nf(G[k])}</td><td>${dbChg(F[k],G[k])}</td><td>${nf(sF[k])}</td></tr>`).join("")}</tbody></table>`});
-  const chH=Math.max(200,ser.length*34+60);
-  pages.push({sec:["3. Serious crimes before the courts"],html:`<h3 class="dbtop">3. Serious crimes before the courts</h3>
-   ${ser.length?`<table class="dbt"><thead><tr><th class="l">Category</th><th>Appearances</th><th>New matters</th><th>Disposals</th><th>Convictions</th></tr></thead><tbody>${ser.map(x=>`<tr><td class="l">${esc(x.c)}</td><td>${nf(x.ap)}</td><td>${nf(x.nw)}</td><td>${nf(x.ds)}</td><td>${nf(x.cv)}</td></tr>`).join("")}<tr class="tot"><td class="l">Total</td><td>${nf(sF.ap)}</td><td>${nf(sF.nw)}</td><td>${nf(sF.ds)}</td><td>${nf(sF.cv)}</td></tr></tbody></table>
-   <div class="dbc"><canvas id="dbChart" width="680" height="${chH}" style="width:680px;height:${chH}px"></canvas></div>`:`<p class="dbe">No appearances in the priority categories this week.</p>`}`});
-  const PER=13, cv=conv.slice(0,39), chunks=[]; for(let i=0;i<Math.max(1,cv.length);i+=PER) chunks.push(cv.slice(i,i+PER));
-  chunks.forEach((ch,ci)=>pages.push({sec:ci?[]:["4. Notable convictions"],html:`<h3 class="dbtop">4. Notable convictions${ci?" (continued)":""}</h3>
-   ${ch.length?`<table class="dbt dbl"><thead><tr><th>#</th><th class="l">Date</th><th class="l">Accused</th><th class="l">Offence(s)</th><th class="l">Court</th><th class="l">Division</th><th class="l">Sentence</th></tr></thead><tbody>${ch.map((r,i)=>`<tr><td>${ci*PER+i+1}</td><td class="l nw">${fmt.dmy(r.dateN)}</td><td class="l">${esc(r.accused)}</td><td class="l">${esc(String(r.offences||"").slice(0,110))}</td><td class="l">${esc(r.courtIn)}</td><td class="l">${esc(r.unit)}</td><td class="l"><b>${esc(sentenceBand(r))}</b>${r.dispDetails?`<br><small>${esc(String(r.dispDetails).slice(0,110))}</small>`:""}</td></tr>`).join("")}</tbody></table>${ci===chunks.length-1&&conv.length>cv.length?`<p class="dbe">Showing the ${cv.length} most severe of ${conv.length}.</p>`:""}`:`<p class="dbe">No convictions in the priority categories this week.</p>`}`}));
-  pages.push({sec:["5. Serious matters disposed without a conviction"],html:`<h3 class="dbtop">5. Serious matters disposed without a conviction</h3>
-   ${nonc.length?`<table class="dbt dbs"><thead><tr><th class="l">Reason</th><th>Matters</th></tr></thead><tbody>${gk.map(k=>`<tr><td class="l">${esc(k)}</td><td>${nf(grp[k])}</td></tr>`).join("")}<tr class="tot"><td class="l">Total</td><td>${nf(nonc.length)}</td></tr></tbody></table>`:`<p class="dbe">None this week.</p>`}
-   <div class="dbsig"><div class="ln"></div>${esc(prep.n)}<br>${esc(prep.t)}<br>Office of the Chief PLO, c/o CIB HQ</div>`});
-  const N=pages.length+2;
-  const toc=[]; pages.forEach((p,i)=>p.sec.forEach(t=>toc.push([t,i+3])));
+  let sn=0; const num=t=>`${++sn}. ${t}`; const pages=[];
+  const memo=`${head}<table class="dbm"><tr><td>To:</td><td>${to.map(esc).join("<br>")}</td></tr><tr><td>From:</td><td>${esc(prep.n)}, ${esc(prep.t)}</td></tr><tr><td>Date:</td><td>${esc(fmt.long(todayDn()))}</td></tr><tr><td>Subject:</td><td><b>Serious crimes before the courts and notable convictions, ${esc(per)}</b></td></tr></table>`;
+  { const sec=[]; let h=memo;
+    if(on("kp")){ const t=num("Key points"); sec.push(t); h+=`<h3>${t}</h3><ul class="dbk">${kp.map(x=>`<li>${x}</li>`).join("")}</ul>`; }
+    if(note) h+=`<div class="dbn"><b>${esc(prep.t)}'s comments:</b> ${br(note)}</div>`;
+    if(on("fig")){ const t=num("The week in figures"); sec.push(t); h+=`<h3>${t}</h3><table class="dbt"><thead><tr><th class="l">Island-wide</th><th>This week</th><th>Previous week</th><th>Change</th><th>Serious crimes this week</th></tr></thead><tbody>${rowsF.map(([l,k])=>`<tr><td class="l">${l}</td><td><b>${nf(F[k])}</b></td><td>${nf(G[k])}</td><td>${dbChg(F[k],G[k])}</td><td>${nf(sF[k])}</td></tr>`).join("")}</tbody></table>`; }
+    pages.push({sec,html:h}); }
+  if(on("ser")){ const t=num("Serious crimes before the courts"), chH=Math.max(200,ser.length*34+60);
+    pages.push({sec:[t],html:`<h3 class="dbtop">${t}</h3>${ser.length?`<table class="dbt"><thead><tr><th class="l">Category</th><th>Appearances</th><th>New matters</th><th>Disposals</th><th>Convictions</th></tr></thead><tbody>${ser.map(x=>`<tr><td class="l">${esc(x.c)}</td><td>${nf(x.ap)}</td><td>${nf(x.nw)}</td><td>${nf(x.ds)}</td><td>${nf(x.cv)}</td></tr>`).join("")}<tr class="tot"><td class="l">Total</td><td>${nf(sF.ap)}</td><td>${nf(sF.nw)}</td><td>${nf(sF.ds)}</td><td>${nf(sF.cv)}</td></tr></tbody></table>
+     <div class="dbc"><canvas id="dbChart" width="680" height="${chH}" style="width:680px;height:${chH}px"></canvas></div>`:`<p class="dbe">No appearances in the chosen categories this week.</p>`}`}); }
+  if(on("conv")){ const t=num("Notable convictions"), PER=13, cv=conv.slice(0,39), ch=[]; for(let i=0;i<Math.max(1,cv.length);i+=PER) ch.push(cv.slice(i,i+PER));
+    ch.forEach((c,ci)=>pages.push({sec:ci?[]:[t],html:`<h3 class="dbtop">${t}${ci?" (continued)":""}</h3>${ci?"":`<p class="dbe">Categories: ${esc(D.cc.join(", ")||"none")} · sentence bands: ${esc(D.bands.join(", ")||"none")}</p>`}
+     ${c.length?`<table class="dbt dbl"><thead><tr><th>#</th><th class="l">Date</th><th class="l">Accused</th><th class="l">Offence(s)</th><th class="l">Court</th><th class="l">Division</th><th class="l">Sentence</th></tr></thead><tbody>${c.map((r,i)=>`<tr><td>${ci*PER+i+1}</td><td class="l nw">${fmt.dmy(r.dateN)}</td><td class="l">${esc(r.accused)}</td><td class="l">${esc(String(r.offences||"").slice(0,110))}</td><td class="l">${esc(r.courtIn)}</td><td class="l">${esc(r.unit)}</td><td class="l"><b>${esc(sentenceBand(r))}</b>${r.dispDetails?`<br><small>${esc(String(r.dispDetails).slice(0,110))}</small>`:""}</td></tr>`).join("")}</tbody></table>${ci===ch.length-1&&conv.length>cv.length?`<p class="dbe">Showing the ${cv.length} most severe of ${conv.length}.</p>`:""}`:`<p class="dbe">No convictions in the chosen categories and sentence bands this week.</p>`}`})); }
+  if(on("fail")){ const t=num("Serious cases that did not end in a conviction"), L=nonc.slice(0,D.failN), PER=11, ch=[]; for(let i=0;i<Math.max(1,L.length);i+=PER) ch.push(L.slice(i,i+PER));
+    ch.forEach((c,ci)=>pages.push({sec:ci?[]:[t],html:`<h3 class="dbtop">${t}${ci?" (continued)":""}</h3>${ci?"":(nonc.length?`<table class="dbt dbs"><thead><tr><th class="l">Reason group</th><th>Matters</th></tr></thead><tbody>${gk.map(k=>`<tr><td class="l">${esc(k)}</td><td>${nf(grp[k])}</td></tr>`).join("")}<tr class="tot"><td class="l">Total</td><td>${nf(nonc.length)}</td></tr></tbody></table><p class="dbe" style="margin-top:8px">Main cases (${L.length} of ${nonc.length}), with the reason recorded by the PLO:</p>`:`<p class="dbe">None this week.</p>`)}
+     ${c.length?`<table class="dbt dbl"><thead><tr><th>#</th><th class="l">Date</th><th class="l">Accused</th><th class="l">Offence(s)</th><th class="l">Court</th><th class="l">Result</th><th class="l">Reason given by the PLO</th></tr></thead><tbody>${c.map((r,i)=>`<tr><td>${ci*PER+i+1}</td><td class="l nw">${fmt.dmy(r.dateN)}</td><td class="l">${esc(r.accused)}<br><small>${esc(r.unit)}</small></td><td class="l">${esc(String(r.offences||"").slice(0,100))}</td><td class="l">${esc(r.courtIn)}</td><td class="l"><b>${esc(r.disposal||"")}</b></td><td class="l">${esc(String(r.reason||r.dispDetails||"Not stated").slice(0,200))}</td></tr>`).join("")}</tbody></table>`:""}`})); }
+  let mapPage=null;
+  if(on("map")){ const t=num("Map: disposals and convictions by court"), rows=D.mapAll?D.P:D.P.filter(r=>D.ser.includes(catOf(r))), M=dbMapSvg(rows,D.mm), ct=M.ct.slice(0,12);
+    mapPage={sec:[t],land:true,html:`<h3 class="dbtop">${t}</h3><p class="dbe">${esc(D.mapAll?"All offences":"Serious crime categories chosen above")} · ${esc(per)} · circles sized by ${esc(M.lab[M.m0].toLowerCase())}; parishes shaded by ${esc(M.lab[M.m0].toLowerCase())}</p><div class="dbmap">${M.svg}</div>
+      ${ct.length?`<table class="dbt dbmt"><thead><tr><th class="l">Court</th>${M.met.map(k=>`<th>${esc(M.lab[k])}</th>`).join("")}<th class="l">Court</th>${M.met.map(k=>`<th>${esc(M.lab[k])}</th>`).join("")}</tr></thead><tbody>${Array.from({length:Math.ceil(ct.length/2)},(_,i)=>[ct[i],ct[i+Math.ceil(ct.length/2)]]).map(([a,b])=>`<tr>${[a,b].map(c=>c?`<td class="l">${esc(c.n)}</td>${M.met.map(k=>`<td>${nf(c.v[k])}</td>`).join("")}`:`<td></td>${M.met.map(()=>"<td></td>").join("")}`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="dbe">Nothing to show on the map for these choices.</p>`}`};
+    pages.push(mapPage); }
+  pages[pages.length-1].html+=`<div class="dbsig"><div class="ln"></div>${esc(prep.n)}<br>${esc(prep.t)}<br>Office of the Chief PLO, c/o CIB HQ</div>`;
+  const N=pages.length+2; const toc=[]; pages.forEach((p,i)=>p.sec.forEach(t=>toc.push([t,i+3])));
   const foot=n=>`<div class="dbf"><span>RESTRICTED – JCF OFFICIAL USE ONLY · Source: PLOs' Daily Court Appearance Submissions · ${esc(per)}</span><span>page ${n} of ${N}</span></div>`;
   const cover=`<section class="dbpg dbcover"><img class="dbcs" src="${SEAL_HI}" alt="PLO seal"><div class="dbct">PLO WEEKLY BRIEF</div><div class="dbcsub">Serious crimes before the courts<br>and notable convictions</div><div class="dbcper">${esc(fmt.long(D.from))}<br>to ${esc(fmt.long(D.to))}</div>
     <div class="dbcmeta"><div><b>Prepared for</b>${to.map(esc).join("<br>")}</div><div><b>Prepared by</b>${esc(prep.n)}<br>${esc(prep.t)}<br>Office of the Chief PLO, c/o CIB HQ</div></div>
     <div class="dbcdate">${esc(fmt.head(todayDn()))}</div><div class="dbcres">RESTRICTED – JCF OFFICIAL USE ONLY</div></section>`;
   const contents=`<section class="dbpg">${head}<h3 class="dbtop">Contents</h3><table class="dbtoc">${toc.map(([t,n])=>`<tr><td>${esc(t)}</td><td class="dots"></td><td>${n}</td></tr>`).join("")}</table>${foot(2)}</section>`;
-  out.innerHTML=cover+contents+pages.map((p,i)=>`<section class="dbpg">${p.html}${foot(i+3)}</section>`).join("");
+  out.innerHTML=cover+contents+pages.map((p,i)=>`<section class="dbpg${p.land?" land":""}">${p.html}${foot(i+3)}</section>`).join("");
   DB.txt={per,kp:kp.map(x=>x.replace(/<[^>]+>/g,"")),note};
-  if(ser.length&&typeof Chart!=="undefined"){ if(window.ChartDataLabels) Chart.register(window.ChartDataLabels); if(DB.chart) try{ DB.chart.destroy(); }catch(e){}
+  if(ser.length&&$("dbChart")&&typeof Chart!=="undefined"){ if(window.ChartDataLabels) Chart.register(window.ChartDataLabels); if(DB.chart) try{ DB.chart.destroy(); }catch(e){}
     DB.chart=new Chart($("dbChart"),{type:"bar",data:{labels:ser.map(x=>x.c),datasets:[{label:"Appearances",data:ser.map(x=>x.ap),backgroundColor:"#1E4BD2",borderRadius:3,maxBarThickness:22}]},
       options:{indexAxis:"y",responsive:false,animation:false,devicePixelRatio:3,layout:{padding:{right:30}},plugins:{legend:{display:false},title:{display:true,text:"Appearances by serious crime category",font:{size:13,weight:"bold"},color:"#0F2A5C"},datalabels:{anchor:"end",align:"end",font:{size:11,weight:"bold"},color:"#111",formatter:v=>v?Number(v).toLocaleString():""}},
         scales:{x:{beginAtZero:true,grid:{color:"#e8ebf1"},ticks:{precision:0,font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:11}}}}}}); }
@@ -5605,13 +5697,15 @@ function dbMail(){ const t=DB.txt; if(!t) return; const p=prepGet();
 /* ===================== Page-flip book viewer (Directors' brief and High Command report) ===================== */
 const FB={};
 function fbClose(key){ const f=FB[key]; if(!f) return; f.host.innerHTML=""; f.host.style.display="none"; f.doc.classList.remove("fb-hidden"); delete FB[key]; }
-function fbFaces(doc,sel){ return [...doc.querySelectorAll(sel)].map(pg=>{ const c=pg.cloneNode(true); c.removeAttribute("id");
+function fbFaces(doc,sel,W,H){ return [...doc.querySelectorAll(sel)].map(pg=>{ const c=pg.cloneNode(true); c.removeAttribute("id"); const pw=pg.offsetWidth, ph=pg.offsetHeight;
   const src=[...pg.querySelectorAll("canvas")], dst=[...c.querySelectorAll("canvas")];
   dst.forEach((cv,i)=>{ const im=new Image(); try{ im.src=src[i].toDataURL("image/png"); }catch(e){} im.style.cssText=`width:${src[i].style.width||src[i].width+"px"};height:${src[i].style.height||src[i].height+"px"};display:block`; cv.replaceWith(im); });
-  c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); return c; }); }
+  c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); c.querySelectorAll(".rh-x,.rh-bar,.tt-hid").forEach(e=>e.remove());
+  if(W&&pw>W*1.05){ const k=W/pw, w=document.createElement("div"); w.style.cssText=`width:${W}px;height:${H}px;position:relative;background:#f4f6fb;overflow:hidden`; c.style.cssText+=`;position:absolute;left:0;top:${Math.max(0,(H-ph*k)/2)}px;transform:scale(${k});transform-origin:top left;margin:0`; w.appendChild(c); return w; }
+  return c; }); }
 function fbOpen(key,host,doc,sel,size){
-  const pages=fbFaces(doc,sel); if(!pages.length){ fbClose(key); return; }
-  const f=FB[key]={host,doc,pages,w:size.w,h:size.h,i:0,busy:false,view:FB[key]&&FB[key].view||"book"};
+  const pages=fbFaces(doc,sel,size.w,size.h); if(!pages.length){ fbClose(key); return; }
+  const f=FB[key]={host,doc,sel,pages,w:size.w,h:size.h,i:0,busy:false,view:FB[key]&&FB[key].view||"book"};
   host.style.display="block";
   host.innerHTML=`<div class="fb-bar noprint"><button class="btn ghost sm" data-fb="prev">&#9664; Previous</button><span class="fb-pg"></span><button class="btn ghost sm" data-fb="next">Next &#9654;</button><span style="flex:1"></span><span class="fb-tip">Click the right page to turn forward, the left page to go back · arrow keys work too</span><button class="btn ghost sm" data-fb="view">&#9783; Page view</button></div><div class="fb-stage"><div class="fb-book"><div class="fb-l fb-slot"></div><div class="fb-r fb-slot"></div><div class="fb-leaf"><div class="fb-front"></div><div class="fb-back"></div></div></div></div>`;
   host.querySelector('[data-fb="prev"]').onclick=()=>fbGo(key,-1); host.querySelector('[data-fb="next"]').onclick=()=>fbGo(key,1);
@@ -5624,6 +5718,7 @@ function fbLayout(key){ const f=FB[key]; if(!f) return; const host=f.host, book=
   host.querySelector('[data-fb="view"]').innerHTML=f.view==="book"?"&#9783; Page view":"&#128214; Book view";
   host.querySelector(".fb-tip").style.display=f.view==="book"?"":"none"; host.querySelector('[data-fb="prev"]').style.display=host.querySelector('[data-fb="next"]').style.display=f.view==="book"?"":"none";
   if(f.view!=="book"){ stage.style.display="none"; f.doc.classList.remove("fb-hidden"); host.querySelector(".fb-pg").textContent=`${f.pages.length} pages`; return; }
+  if(f.dirty){ f.pages=fbFaces(f.doc,f.sel,f.w,f.h); f.dirty=false; if(f.i>=f.pages.length) f.i=0; }
   stage.style.display=""; f.doc.classList.add("fb-hidden");
   const aw=Math.max(300,stage.clientWidth||host.clientWidth-20), ah=Math.max(380,window.innerHeight-230);
   const s2=Math.min(aw/(2*f.w),ah/f.h), s1=Math.min(aw/f.w,ah/f.h);
