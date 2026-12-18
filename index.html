@@ -1403,7 +1403,7 @@ td:has(>.rh-x){white-space:nowrap}
       <div id="pwStep2" style="display:none">
         <ol><li>A new Outlook email has opened in a new tab, already written. Send it from your own JCF mailbox (<b id="pwMail"></b>).</li><li>Don't change the email. Just click <b>Send</b>. Your password is not in it, only a scrambled code.</li><li>Come back here and click the button below.</li></ol>
         <button class="btn" id="pwDoneBtn" type="button">I've sent the email</button>
-        <div class="pwwait">Checking for your change… this can take up to two minutes.</div>
+        <div class="pwwait">Checking for your change…</div>
         <div style="font-size:12px;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap"><a href="#" id="pwAgain">Open the email again</a><a href="#" id="pwCopy">Using the Outlook app? Copy the email</a></div>
       </div>
       <button class="btn ghost" id="pwBack" type="button" style="margin-top:8px">Back to sign in</button>
@@ -5827,16 +5827,30 @@ async function pwGo(){ const u=low($("pwU").value), p=$("pwN1").value, tip=$("pw
   const tb=pwTipBad(tip,p); if(tb){ err.textContent=tb; return; }
   if(!PW_MAIL.on){ err.textContent="Self-service password change is not set up yet. Contact the Office of the Chief PLO."; return; }
   const code=pwCode(await makeHash(p)), url=pwMailUrl(rec.u,code,tip); PW.url=url; PW.u=rec.u;
-  PW.body=pwMailBody(rec.u,code,tip); LOG("password",`Password change started for ${rec.u}`,{u:rec.u,n:rec.n,r:rec.r});
+  PW.body=pwMailBody(rec.u,code,tip); PW.t0=Date.now(); LOG("password",`Password change started for ${rec.u}`,{u:rec.u,n:rec.n,r:rec.r});
   window.open(url,"_blank","noopener"); $("pwStep1").style.display="none"; $("pwStep2").style.display="block";
   $("pwMail").textContent=rec.e; }
-async function pwDone(){ /* after submitting the form */
+async function pwDone(){ /* after sending the email */
   if(PW.mode==="must"&&PW.pending){ const rec=PW.pending; PW.pending=null; try{ sessionStorage.setItem("plo.pwDone."+rec.u,"1"); }catch(e){} pwHide(); startSession(rec); resetLoginVisuals(); toast("Your new password works from your next sign-in."); return; }
   if(PW.mode==="change"){ pwHide(); toast("Your new password works from your next sign-in."); return; }
-  $("pwStep2").querySelector(".pwwait").style.display="block";
-  for(let k=0;k<24;k++){ const ok=await pwReload(); if($("pwBox").style.display==="block") $("loginForm").style.display="none"; const r=pwRec(PW.u); if(ok&&r&&r.pc&&Date.now()-Date.parse(r.pc)<15*60000){ pwHide(); $("lgUser").value=PW.u; $("lgPass").focus(); $("lgErr").innerHTML=`<span style="color:#166534;font-weight:700">Your new password is ready. Sign in with it.</span>`; return; } await sleep(5000); }
-  $("loginForm").style.display="none"; $("pwStep2").querySelector(".pwwait").style.display="none"; $("lgErr").textContent="The change has not arrived yet. Wait a minute, then click the button again."; }
-async function pwReload(){ try{ if(DF.dir) return await dfOpenDir(DF.dir,true); const fh=FS_OK?await kvGet("dataFiles"):null; if(fh&&fh.length) return await dfUseHandles(fh,true); }catch(e){} return false; }
+  const w=$("pwStep2").querySelector(".pwwait"), btn=$("pwDoneBtn"); w.style.display="block"; btn.disabled=true; $("lgErr").textContent="";
+  try{
+    for(let k=0;k<36;k++){ /* about 3 minutes */
+      const st=await pwReload(); const r=pwRec(PW.u); PW.last=st;
+      if(st==="nofile"&&!DF.dir){ $("lgErr").innerHTML=`The portal can't see <b>PLO Portal Password Changes.xlsx</b>. Click <b>Back to sign in</b>, choose the <b>PLO Reports Portal</b> folder (or include that file if you choose files one by one), then sign in with your new password.`; return; }
+      if(r&&r.pc&&Date.parse(r.pc)>=(PW.t0||0)-10*60000){ pwHide(); $("lgUser").value=PW.u; $("lgPass").focus(); $("lgErr").innerHTML=`<span style="color:#166534;font-weight:700">Your new password is ready. Sign in with it.</span>`; return; }
+      w.textContent=`Waiting for OneDrive on this computer to bring in your change… (${Math.round((k+1)*5/60*10)/10} min). This can take up to 3 minutes.`;
+      await sleep(5000); }
+    if(PW.last==="nofile"){ $("lgErr").innerHTML=`<b>PLO Portal Password Changes.xlsx</b> is not in the folder on this computer yet. Check that OneDrive is running and signed in, wait a minute, then click the button again.`; return; }
+    $("lgErr").innerHTML="Your change has not reached this computer yet. Check that OneDrive is running and signed in (cloud icon in the taskbar), wait a minute, then click the button again.";
+  } finally { w.style.display="none"; btn.disabled=false; } }
+async function pwReload(){ /* re-read only the changes workbook; returns "ok", "nofile" or "" */
+  try{ let f=null;
+    if(DF.dir){ let best=null; for await (const [name,h] of DF.dir.entries()){ if(h.kind==="file"&&dfKind(name)==="pw"){ const x=await h.getFile(); if(!best||x.lastModified>best.lastModified) best=x; } } f=best; }
+    else { const fh=FS_OK?await kvGet("dataFiles"):null; const h=(fh||[]).find(h=>dfKind(h.name)==="pw"); if(h){ if(h.queryPermission&&await h.queryPermission({mode:"read"})!=="granted") await h.requestPermission({mode:"read"}); f=await h.getFile(); } }
+    if(!f) return "nofile";
+    PW.rows=await pwReadFile(f); pwApply(PORTAL_USERS,PW.rows); pwApply(USERS,PW.rows); return "ok";
+  }catch(e){ console.warn("password refresh",e); return ""; } }
 function pwTipShow(){ const rec=pwRec($("lgUser").value); $("lgErr").innerHTML=!$("lgUser").value.trim()?"Type your username first.":rec&&rec.tip?`<span style="color:#1e3a8a">Your password tip: <b>${esc(rec.tip)}</b></span>`:"No password tip is saved for this username."; }
 /* admin: reset a user to the default password (they must choose their own at the next sign-in) */
 async function pwResetDefault(i){ const x=USERS[i]; if(!x) return; const p=defaultPw(x), m=$("uMsg");
