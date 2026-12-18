@@ -1205,6 +1205,13 @@ tr.tt-frow input:focus{outline:2px solid #bcd0ff;border-color:var(--blue)}
 @media print{.tt-fbtn,tr.tt-frow{display:none!important}table.tt th.tt-s::after{display:none!important}table.tt th.tt-s{padding-right:8px}}
 #poTbl .pill{white-space:nowrap}
 
+
+/* ===== update 14: Latest entries and Date checks top decks stay in view ===== */
+@media screen and (min-height:600px){
+  #v-latest>.card:first-child,#v-datechk>.card:first-child{position:sticky;top:calc(var(--stk,0px) + 8px);z-index:25;box-shadow:0 6px 16px rgba(15,42,92,.12)}
+  #v-latest>.card:first-child::before,#v-datechk>.card:first-child::before{content:"";position:absolute;left:-2px;right:-2px;top:-10px;height:10px;background:var(--bg)}
+}
+
 /* ===== update 14: phones and tablets ===== */
 .navtog{display:none}
 #navShade{display:none}
@@ -1234,8 +1241,8 @@ tr.tt-frow input:focus{outline:2px solid #bcd0ff;border-color:var(--blue)}
   table.utbl,table.hqt,table.list{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
   table.utbl td,table.utbl th{min-width:84px}
   table.utbl td:first-child,table.utbl th:first-child{min-width:0}
-  #filterBar,#v-reports .tabs,#pcBody .pc-filters,#v-map .jm-filters,.rpkey{position:static!important;box-shadow:none!important}
-  #pcBody .pc-filters::before{display:none}
+  #filterBar,#v-reports .tabs,#pcBody .pc-filters,#v-map .jm-filters,.rpkey,#v-latest>.card:first-child,#v-datechk>.card:first-child{position:static!important;box-shadow:none!important}
+  #pcBody .pc-filters::before,#v-latest>.card:first-child::before,#v-datechk>.card:first-child::before{display:none}
   .tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
   .tabs button{flex-shrink:0}
   .paper{zoom:var(--pz,1)}
