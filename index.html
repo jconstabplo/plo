@@ -1347,6 +1347,17 @@ tr.tt-hid{display:none!important}
 td:has(>.rh-x){white-space:nowrap}
 .rh-bar{font-size:12px;color:#8b0a1f;background:#fff1f2;border:1px solid #fecdd3;border-radius:6px;padding:4px 8px;margin:4px 0}
 @media print{ .rh-x,.rh-bar{display:none!important} }
+
+/* ===== update 17: self-service password ===== */
+.pwlinks{display:flex;justify-content:space-between;gap:8px;margin-top:10px;font-size:12.5px}
+.pwlinks a{color:var(--blue);text-decoration:none;font-weight:600}.pwlinks a:hover{text-decoration:underline}
+#pwBox{display:none}
+#pwBox .fld{margin-bottom:10px}#pwBox input{width:100%;min-width:0;height:38px;border:1px solid #cdd5e3;border-radius:8px;padding:0 10px;background:#f7f9fd;font-size:14px}
+#pwBox .hint{font-size:11.5px;color:var(--muted);margin-top:3px}
+#pwBox .btn{width:100%;justify-content:center;margin-top:4px}
+#pwBox .pwhead{font-size:12.5px;background:#eef3ff;border:1px solid #c9d8f5;border-radius:8px;padding:8px 10px;margin-bottom:10px;line-height:1.4}
+#pwStep2 ol{font-size:12.5px;padding-left:18px;margin:6px 0 10px;line-height:1.5}
+.pwwait{display:none;font-size:12px;color:#1e3a8a;margin-top:6px}
 </style>
 </head>
 <body>
@@ -1377,7 +1388,25 @@ td:has(>.rh-x){white-space:nowrap}
         <div class="caps" id="capsWarn">Caps Lock is on</div>
       </div>
       <button class="btn" id="btnLogin">Sign in</button>
+      <div class="pwlinks"><a href="#" id="pwForgot">Forgot or change password?</a><a href="#" id="pwTipLink">Show my password tip</a></div>
       <div class="welcome" id="welcomeMsg"></div>
+    </div>
+    <div id="pwBox">
+      <div class="pwhead" id="pwHead"></div>
+      <div id="pwStep1">
+        <div class="fld"><label for="pwU">Username</label><input type="text" id="pwU" autocomplete="username"></div>
+        <div class="fld"><label for="pwN1">New password</label><input type="password" id="pwN1" autocomplete="new-password"><div class="hint">At least 8 characters, with letters and a number.</div></div>
+        <div class="fld"><label for="pwN2">New password again</label><input type="password" id="pwN2" autocomplete="new-password"></div>
+        <div class="fld"><label for="pwTip">Password tip (optional)</label><input type="text" id="pwTip" maxlength="60" autocomplete="off" placeholder="A hint only you would understand"><div class="hint">Others in the PLO folder could see the tip. Never write the password or anything easy to guess.</div></div>
+        <button class="btn" id="pwGo" type="button">Continue: open the form</button>
+      </div>
+      <div id="pwStep2" style="display:none">
+        <ol><li>A new Outlook email has opened in a new tab, already written. Send it from your own JCF mailbox (<b id="pwMail"></b>).</li><li>Don't change the email. Just click <b>Send</b>. Your password is not in it, only a scrambled code.</li><li>Come back here and click the button below.</li></ol>
+        <button class="btn" id="pwDoneBtn" type="button">I've sent the email</button>
+        <div class="pwwait">Checking for your change… this can take up to two minutes.</div>
+        <div style="font-size:12px;margin-top:8px;display:flex;gap:14px;flex-wrap:wrap"><a href="#" id="pwAgain">Open the email again</a><a href="#" id="pwCopy">Using the Outlook app? Copy the email</a></div>
+      </div>
+      <button class="btn ghost" id="pwBack" type="button" style="margin-top:8px">Back to sign in</button>
     </div>
     <div class="dpNote" id="dpLogin"></div>
     <div id="activateForm" style="display:none">
@@ -1783,6 +1812,7 @@ td:has(>.rh-x){white-space:nowrap}
         <div class="row" style="margin-top:10px">
           <div class="fld"><label for="uPass">Password</label><input type="text" id="uPass" placeholder="leave blank to keep current" style="min-width:220px" autocomplete="off"></div>
           <button class="btn ghost sm" id="btnGenPw" type="button">Suggest a password</button>
+          <label style="display:flex;gap:6px;align-items:center;font-size:12.5px"><input type="checkbox" id="uMust" checked> Ask them to choose their own password at the next sign-in</label>
         </div>
         <div id="uGuest" style="display:none;margin-top:12px;background:#fff8eb;border:1px solid #f3d9a4;border-radius:10px;padding:12px 14px">
           <div style="font-weight:700;margin-bottom:6px">Guest settings</div>
@@ -4731,7 +4761,10 @@ async function doLogin(){
   if(!ok){ LOG("signin_fail","Wrong username or password for \""+u+"\"",{u:rec?rec.u:u,n:rec?rec.n:"",r:rec?rec.r:""}); FAILS++; $("lgErr").textContent="Username or password is not correct."; const dsh=$("pwDash"); dsh.classList.add("bad"); const bx=document.querySelector("#login .box"); bx.classList.remove("shake"); void bx.offsetWidth; bx.classList.add("shake"); $("btnLogin").disabled=true; await sleep(Math.min(10000,700*FAILS)); $("btnLogin").disabled=false; dsh.classList.remove("bad"); return; }
   FAILS=0; $("pwDash").classList.add("ok"); $("pwTick").classList.add("on"); $("btnLogin").innerHTML="&#10004; Signed in";
   const w=$("welcomeMsg"); w.textContent=`Welcome, ${rec.n||rec.u}`+(rec.r==="plo"&&rec.d&&rec.d.length?` · ${rec.d.join(", ")}`:""); w.classList.add("on");
-  await sleep(1100); LOG("signin","Signed in"+(rec.r==="guest"&&rec.x?" (guest until "+new Date(rec.x).toLocaleString()+")":""),rec); startSession(rec); resetLoginVisuals(); toast(`Signed in as ${rec.n||rec.u}`);
+  await sleep(1100); LOG("signin","Signed in"+(rec.r==="guest"&&rec.x?" (guest until "+new Date(rec.x).toLocaleString()+")":""),rec);
+  let done=false; try{ done=sessionStorage.getItem("plo.pwDone."+rec.u)==="1"; }catch(e){}
+  if(rec.mc&&!done&&rec.e&&PW_MAIL.on){ PW.pending=rec; w.classList.remove("on"); pwShow("must",rec); return; }
+  startSession(rec); resetLoginVisuals(); toast(`Signed in as ${rec.n||rec.u}`);
 }
 async function doSetup(){
   const n=$("suName").value.trim(), u=low($("suUser").value), p=$("suPass").value, p2=$("suPass2").value;
@@ -4750,8 +4783,9 @@ function renderUsers(){
   $("uCount").textContent=USERS.length;
   const q=low($("uSearch").value);
   const pend=USERS.filter(x=>!x.h&&x.a!==0).length; $("uPending").textContent=pend?`${pend} user(s) still need a password`:"Every active user has a password";
-  $("uBody").innerHTML=USERS.map((x,i)=>[x,i]).filter(([x])=>!q||low([x.n,x.u,x.e,(x.d||[]).join(" "),x.m].join(" ")).includes(q)).map(([x,i])=>`<tr><td>${esc(x.n)}${x.e?`<br><span style="font-size:11px;color:var(--muted)">${esc(x.e)}</span>`:""}</td><td><code>${esc(x.u)}</code></td><td><span class="badge ${x.r==="admin"?"admin":""} ${x.a===0?"off":""}">${roleLabel(x.r)}${x.a===0?" · disabled":""}</span>${x.r==="guest"?`<br><span style="font-size:11px;color:${x.x&&Date.now()>x.x?"#b91c1c":"var(--muted)"}">${x.g?esc(x.g)+" · ":""}${x.x?(Date.now()>x.x?"ended ":"until ")+new Date(x.x).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):""}${x.gi?" · intelligence":""}${x.gp?" · print":""} · idle ${x.gt||10} min</span>`:""}</td><td style="max-width:260px">${x.r==="plo"?esc((x.d||[]).join(", ")||"—"):"All"}</td><td>${x.h?esc((x.dflt?"Default · ":"Set ")+(x.c||"")):'<span class="badge off" style="background:#fdeeee;color:#b91c1c">Not set</span>'}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-e="${i}">${x.h?"Edit":"Set password"}</button> <button class="btn ghost sm" data-x="${i}">Remove</button></td></tr>`).join("")||`<tr><td colspan="6" style="color:var(--muted)">No users found.</td></tr>`;
+  $("uBody").innerHTML=USERS.map((x,i)=>[x,i]).filter(([x])=>!q||low([x.n,x.u,x.e,(x.d||[]).join(" "),x.m].join(" ")).includes(q)).map(([x,i])=>`<tr><td>${esc(x.n)}${x.e?`<br><span style="font-size:11px;color:var(--muted)">${esc(x.e)}</span>`:""}</td><td><code>${esc(x.u)}</code></td><td><span class="badge ${x.r==="admin"?"admin":""} ${x.a===0?"off":""}">${roleLabel(x.r)}${x.a===0?" · disabled":""}</span>${x.r==="guest"?`<br><span style="font-size:11px;color:${x.x&&Date.now()>x.x?"#b91c1c":"var(--muted)"}">${x.g?esc(x.g)+" · ":""}${x.x?(Date.now()>x.x?"ended ":"until ")+new Date(x.x).toLocaleString([], {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):""}${x.gi?" · intelligence":""}${x.gp?" · print":""} · idle ${x.gt||10} min</span>`:""}</td><td style="max-width:260px">${x.r==="plo"?esc((x.d||[]).join(", ")||"—"):"All"}</td><td>${x.h?(x.pc?`<span style="color:#166534">Changed by user ${esc(fmt.dmy(Math.floor(Date.parse(x.pc)/DAY)))}</span>`:esc((x.dflt?"Default · ":"Set ")+(x.c||""))+(x.mc?'<br><span style="font-size:11px;color:#b45309">must change at next sign-in</span>':"")):'<span class="badge off" style="background:#fdeeee;color:#b91c1c">Not set</span>'}</td><td style="white-space:nowrap"><button class="btn ghost sm" data-e="${i}">${x.h?"Edit":"Set password"}</button> <button class="btn ghost sm" data-rs="${i}" title="Reset to the default password; they must choose their own at the next sign-in">Reset</button> <button class="btn ghost sm" data-x="${i}">Remove</button></td></tr>`).join("")||`<tr><td colspan="6" style="color:var(--muted)">No users found.</td></tr>`;
   $("uBody").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>editUser(+b.dataset.e));
+  $("uBody").querySelectorAll("[data-rs]").forEach(b=>b.onclick=()=>pwResetDefault(+b.dataset.rs));
   $("uBody").querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{
     const i=+b.dataset.x, x=USERS[i];
     if(x.r==="admin" && USERS.filter(y=>y.r==="admin"&&y.a!==0).length<=1){ $("uMsg").textContent="You cannot remove the last administrator."; return; }
@@ -4782,7 +4816,7 @@ async function saveUser(){
   const base=EDITING?USERS[EDITING._i]:{};
   const rec={...base,u,n,r,a,d:(r==="plo"||r==="guest")?d:[],e:low($("uEmail").value)||base.e||""};
   if(r==="guest"){ Object.assign(rec,{x:gx,g:$("gAgency").value.trim(),gi:$("gIntel").checked?1:0,gp:$("gPrint").checked?1:0,gt:+$("gIdle").value||10}); } else { delete rec.x; delete rec.g; delete rec.gi; delete rec.gp; delete rec.gt; }
-  if(pw){ Object.assign(rec,await makeHash(pw)); rec.c=new Date().toISOString().slice(0,10); delete rec.dflt; }
+  if(pw){ Object.assign(rec,await makeHash(pw)); rec.c=new Date().toISOString().slice(0,10); delete rec.dflt; rec.ps=new Date().toISOString(); delete rec.pc; delete rec.tip; if($("uMust")&&$("uMust").checked) rec.mc=1; else delete rec.mc; }
   LOG("user",`${EDITING?"Updated":"Added"} ${rec.u} (${roleLabel(rec.r)}${rec.r==="guest"&&rec.x?", until "+new Date(rec.x).toLocaleString():""})${pw?", password set":""}`);
   if(EDITING) USERS[EDITING._i]=rec; else USERS.push(rec);
   saveDraft(); m.scrollIntoView({behavior:"smooth",block:"center"}); m.textContent=`Saved ${u}.`+(pw?` Give ${r==="guest"?"the guest":"the PLO"} this password yourself; it is not shown again.`+(r==="guest"?" Then click Save users file and put it in the PLO Reports Portal folder.":""):(rec.h?"":" No password yet: this PLO cannot sign in until you set one.")); clearUserForm();
@@ -4843,7 +4877,7 @@ async function applyDefaultPw(){
   $("mYes").onclick=async()=>{
     $("modal").style.display="none"; $("mYes").textContent="Save anyway";
     const day=new Date().toISOString().slice(0,10); let i=0;
-    for(const [x,p] of ok){ Object.assign(x,await makeHash(p),{c:day,dflt:1}); i++; if(i%5===0){ $("uMsg").textContent=`Setting passwords… ${i} of ${ok.length}`; await sleep(0); } }
+    for(const [x,p] of ok){ Object.assign(x,await makeHash(p),{c:day,dflt:1,mc:1,ps:new Date().toISOString()}); delete x.pc; delete x.tip; i++; if(i%5===0){ $("uMsg").textContent=`Setting passwords… ${i} of ${ok.length}`; await sleep(0); } }
     saveDraft(); renderUsers(); $("uMsg").textContent=`Default passwords set for ${ok.length} PLO(s).${bad.length?` ${bad.length} still need one set by hand.`:""} Click "Save users file" to make them live.`;
     $("btnPwList").style.display="inline-flex";
   };
@@ -4985,27 +5019,29 @@ const USERS_FILE="PLO Portal Users.plousers";
 const DIR_OK=typeof window.showDirectoryPicker==="function";
 const DF={dir:null,usersFile:null,past:null,xlsx:[],files:null,name:"",liveLm:0};
 function usersInit(){ try{ const d=JSON.parse(localStorage.getItem("plo.usersDraft")||"null"); if(d&&d.base===sig(PORTAL_USERS)){ USERS=d.users; return; } }catch(e){} USERS=JSON.parse(JSON.stringify(PORTAL_USERS)); }
-function dfKind(name){ const l=String(name||"").toLowerCase(); if(l.startsWith("~$")||l.startsWith(".")) return ""; if(l.endsWith(".plousers")) return "users"; if(l.endsWith(".plo")) return "past"; if(/^daily court appearance logs - (live|history)/.test(l)&&/\.(xlsx|xlsm)$/.test(l)) return "xlsx"; return ""; }
+function dfKind(name){ const l=String(name||"").toLowerCase(); if(l.startsWith("~$")||l.startsWith(".")) return ""; if(l.endsWith(".plousers")) return "users"; if(l.endsWith(".plo")) return "past"; if(/^daily court appearance logs - (live|history)/.test(l)&&/\.(xlsx|xlsm)$/.test(l)) return "xlsx"; if(/^plo portal password changes/.test(l)&&/\.xlsx$/.test(l)) return "pw"; return ""; }
 async function dfPerm(h,ask){ try{ if(!h.queryPermission) return true; let p=await h.queryPermission({mode:"read"}); if(p!=="granted"&&ask) p=await h.requestPermission({mode:"read"}); return p==="granted"; }catch(e){ return false; } }
 function dfMsg(html,cls){ const m=$("dfMsg"); if(!m) return; m.className="notice "+(cls||"info"); m.style.display=html?"block":"none"; m.innerHTML=html||""; }
 /* read the users file and show the sign-in form */
-async function dfUseUsers(file){
+async function dfUseUsers(file,pwFile){
   let j; try{ j=JSON.parse(await file.text()); }catch(e){ throw new Error(`${file.name} could not be read.`); }
   const list=Array.isArray(j)?j:(j&&Array.isArray(j.users)?j.users:null);
   if(!list||j.kind&&j.kind!=="plo-portal-users") throw new Error(`${file.name} is not the PLO users file.`);
-  PORTAL_USERS=list; usersInit(); DF.usersFile=file; DF.savedOn=j.saved||"";
+  PW.rows=pwFile?await pwReadFile(pwFile):[]; pwApply(list,PW.rows);
+  PORTAL_USERS=list; usersInit(); pwApply(USERS,PW.rows); DF.usersFile=file; DF.savedOn=j.saved||"";
   showLogin(); restoreSession();
 }
 async function dfOpenDir(dir,ask){
   if(!(await dfPerm(dir,ask))){ dfConnectUI(); return false; }
-  const found={users:[],past:[],xlsx:[]};
+  const found={users:[],past:[],xlsx:[],pw:[]};
   try{ for await (const [name,h] of dir.entries()){ if(h.kind!=="file") continue; const k=dfKind(name); if(k) found[k].push(h); } }
   catch(e){ dfMsg("The folder could not be read: "+esc(e.message||e),"err"); return false; }
   if(!found.users.length){ dfMsg(`<b>${esc(USERS_FILE)}</b> is not in the folder <b>${esc(dir.name)}</b>. Choose the <b>PLO Reports Portal</b> folder (the one that holds the Live and History workbooks).`,"warn"); return false; }
   const newest=async hs=>{ let best=null, bf=null; for(const h of hs){ const f=await h.getFile(); if(!bf||f.lastModified>bf.lastModified){ best=h; bf=f; } } return {h:best,f:bf}; };
   const u=await newest(found.users);
   DF.dir=dir; DF.name=dir.name; DF.past=found.past.length?(await newest(found.past)).h:null; DF.xlsx=found.xlsx; DF.files=null;
-  try{ await dfUseUsers(u.f); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
+  const pwf=found.pw.length?(await newest(found.pw)).f:null;
+  try{ await dfUseUsers(u.f,pwf); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
   LOG("data",`Data folder opened: ${dir.name}`,{u:"",n:"",r:""});
   return true;
 }
@@ -5023,14 +5059,16 @@ async function dfUseHandles(hs,ask){
   const u=files.filter(x=>dfKind(x.f.name)==="users").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0];
   if(!u){ dfMsg(`Please include <b>${esc(USERS_FILE)}</b> in the files you choose.`,"warn"); return false; }
   DF.dir=null; DF.name="chosen files"; DF.past=(files.find(x=>dfKind(x.f.name)==="past")||{}).h||null; DF.xlsx=files.filter(x=>dfKind(x.f.name)==="xlsx").map(x=>x.h); DF.files=null;
-  try{ await dfUseUsers(u.f); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
+  const pwx=files.filter(x=>dfKind(x.f.name)==="pw").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0];
+  try{ await dfUseUsers(u.f,pwx?pwx.f:null); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
   return true;
 }
 async function dfUseInput(list){
   const fs=[...list]; const u=fs.filter(f=>dfKind(f.name)==="users").sort((a,b)=>b.lastModified-a.lastModified)[0];
   if(!u){ dfMsg(`Please include <b>${esc(USERS_FILE)}</b> in the files you choose.`,"warn"); return; }
   DF.dir=null; DF.name="chosen files"; DF.files={past:fs.find(f=>dfKind(f.name)==="past")||null,xlsx:fs.filter(f=>dfKind(f.name)==="xlsx")}; DF.past=null; DF.xlsx=[];
-  try{ await dfUseUsers(u); }catch(e){ dfMsg(esc(e.message),"err"); }
+  const pwi=fs.filter(f=>dfKind(f.name)==="pw").sort((a,b)=>b.lastModified-a.lastModified)[0];
+  try{ await dfUseUsers(u,pwi||null); }catch(e){ dfMsg(esc(e.message),"err"); }
 }
 /* the connect step on the sign-in screen */
 async function dfConnectUI(){
@@ -5751,6 +5789,68 @@ function fbGo(key,d){ const f=FB[key]; if(!f||f.busy||f.view!=="book") return; c
   if(d>0){ fbSet(fr,R); fbSet(bk,f.spread?L2:null); fbSet(b.querySelector(".fb-r"),R2); leaf.style.transform="rotateY(0deg)"; void leaf.offsetWidth; leaf.classList.add("go"); leaf.style.transform="rotateY(-180deg)"; }
   else { fbSet(fr,R2); fbSet(bk,f.spread?L:null); if(f.spread) fbSet(b.querySelector(".fb-l"),L2); else fbSet(b.querySelector(".fb-r"),R); leaf.style.transform="rotateY(-180deg)"; void leaf.offsetWidth; leaf.classList.add("go"); leaf.style.transform="rotateY(0deg)"; }
   setTimeout(()=>{ f.i=j; f.busy=false; leaf.classList.remove("go"); fbRender(key); },720); }
+
+/* ===================== Update 17: self-service password change ===================== */
+/* The change is sent as an Outlook email from the user's own JCF mailbox to the Office of the Chief PLO; Power Automate adds it to
+   "PLO Portal Password Changes.xlsx" in the PLO Reports Portal folder. The portal accepts a change only
+   when the sender's JCF email matches the user's JCF email, and only if it is newer than the last
+   password an administrator set. Only a scrambled code (PBKDF2) is sent, never the password. */
+const PW_MAIL={on:true,to:"plo.cibhq@jcf.gov.jm",subject:"PLO Portal password code"};
+const PW={rows:[],pending:null};
+function pwCode(x){ return `v1.${x.s}.${x.i}.${x.h}`; }
+function pwParse(c){ const m=/^v1\.([^.]+)\.(\d+)\.([^.]+)$/.exec(String(c||"").trim()); return m?{s:m[1],i:+m[2],h:m[3]}:null; }
+function pwTime(v){ if(v==null||v==="") return NaN; if(typeof v==="number") return Math.round((v-25569)*86400000); const t=Date.parse(v); return t; }
+async function pwReadFile(f){ try{ if(!f||typeof XLSX==="undefined") return []; const wb=XLSX.read(await f.arrayBuffer(),{type:"array"}); const ws=wb.Sheets[wb.SheetNames[0]]; if(!ws) return [];
+  return XLSX.utils.sheet_to_json(ws,{defval:""}).map(r=>{ const g=k=>{ const key=Object.keys(r).find(x=>low(x)===k); return key?r[key]:""; }; return {t:pwTime(g("submitted")),e:low(g("email")),u:low(g("username")),c:String(g("code")).trim(),tip:String(g("tip")||"").trim()}; }).filter(r=>r.u&&r.e&&isFinite(r.t)&&pwParse(r.c)); }catch(e){ console.warn("password changes",e); return []; } }
+function pwApply(list,rows){ if(!Array.isArray(list)||!rows||!rows.length) return list;
+  for(const u of list){ if(!u||!u.e||!u.u) continue; const since=Date.parse(u.ps||"")||0;
+    const mine=rows.filter(r=>r.e===low(u.e)&&r.u===low(u.u)&&r.t>since).sort((a,b)=>b.t-a.t)[0]; if(!mine) continue;
+    const c=pwParse(mine.c); Object.assign(u,{s:c.s,i:c.i,h:c.h,pc:new Date(mine.t).toISOString(),tip:mine.tip}); delete u.dflt; delete u.mc; }
+  return list; }
+function pwStrength(p,u){ if(p.length<8) return "Use at least 8 characters."; if(!/[A-Za-z]/.test(p)||!/\d/.test(p)) return "Use letters and at least one number."; if(u&&low(p).includes(low(u))) return "Don't use your username in the password."; return ""; }
+function pwTipBad(tip,p){ const t=low(tip).replace(/\s+/g,""), q=low(p); if(!t) return ""; if(t.length>60) return "Keep the tip under 60 characters."; if(t.includes(q)) return "The tip must not contain your password."; for(let i=0;i+5<=q.length;i++) if(t.includes(q.slice(i,i+5))) return "The tip gives away too much of the password. Use a hint only you would understand."; return ""; }
+function pwMailBody(u,code,tip){ return `Please do not change this email. Just click Send.\n\nPLOPW|${u}|${code}|${String(tip||"").replace(/[|\r\n]/g," ")}|END\n\nSent from the PLO Reports Portal. Your password is not in this email.`; }
+function pwMailUrl(u,code,tip){ const q=new URLSearchParams({to:PW_MAIL.to,subject:`${PW_MAIL.subject} - ${u}`,body:pwMailBody(u,code,tip)}); return "https://outlook.cloud.microsoft/mail/deeplink/compose?"+q.toString().replace(/\+/g,"%20"); }
+function pwRec(u){ u=low(u); return loginList().find(x=>(x.u===u||(x.e&&x.e===u))&&x.a!==0); }
+function pwShow(mode,rec){ /* mode: "forgot" from the sign-in screen, "must" after signing in with a password the administrator set, "change" while signed in */
+  PW.mode=mode; $("loginForm").style.display="none"; $("pwBox").style.display="block"; $("pwStep1").style.display="block"; $("pwStep2").style.display="none"; $("lgErr").textContent="";
+  if(mode==="change"){ $("login").style.display="flex"; }
+  $("pwU").value=rec?rec.u:low($("lgUser").value); $("pwU").readOnly=!!rec; ["pwN1","pwN2","pwTip"].forEach(k=>$(k).value="");
+  $("pwHead").innerHTML=mode==="must"?`<b>Choose your own password.</b> You signed in with a password set by the Office of the Chief PLO. Choose a new one to continue.`:mode==="change"?`<b>Change your password.</b>`:`<b>Forgot or want to change your password?</b> Choose a new one. You will confirm it with an email from your JCF Outlook.`;
+  $("pwBack").textContent=mode==="must"?"Sign out":mode==="change"?"Cancel":"Back to sign in";
+  setTimeout(()=>($(rec?"pwN1":"pwU")).focus(),50); }
+function pwHide(){ $("pwBox").style.display="none"; $("loginForm").style.display="block"; if(PW.mode==="change"&&AUTH.user) $("login").style.display="none"; }
+async function pwGo(){ const u=low($("pwU").value), p=$("pwN1").value, tip=$("pwTip").value.trim(), err=$("lgErr"); err.textContent="";
+  const rec=pwRec(u); if(!rec){ err.textContent="That username is not known. Check it, or contact the Office of the Chief PLO."; return; }
+  if(!rec.e){ err.textContent="Your account has no JCF email, so the password must be reset by the Office of the Chief PLO (plo.cibhq@jcf.gov.jm)."; return; }
+  const bad=pwStrength(p,rec.u); if(bad){ err.textContent=bad; return; } if(p!==$("pwN2").value){ err.textContent="The two passwords do not match."; return; }
+  const tb=pwTipBad(tip,p); if(tb){ err.textContent=tb; return; }
+  if(!PW_MAIL.on){ err.textContent="Self-service password change is not set up yet. Contact the Office of the Chief PLO."; return; }
+  const code=pwCode(await makeHash(p)), url=pwMailUrl(rec.u,code,tip); PW.url=url; PW.u=rec.u;
+  PW.body=pwMailBody(rec.u,code,tip); LOG("password",`Password change started for ${rec.u}`,{u:rec.u,n:rec.n,r:rec.r});
+  window.open(url,"_blank","noopener"); $("pwStep1").style.display="none"; $("pwStep2").style.display="block";
+  $("pwMail").textContent=rec.e; }
+async function pwDone(){ /* after submitting the form */
+  if(PW.mode==="must"&&PW.pending){ const rec=PW.pending; PW.pending=null; try{ sessionStorage.setItem("plo.pwDone."+rec.u,"1"); }catch(e){} pwHide(); startSession(rec); resetLoginVisuals(); toast("Your new password works from your next sign-in."); return; }
+  if(PW.mode==="change"){ pwHide(); toast("Your new password works from your next sign-in."); return; }
+  $("pwStep2").querySelector(".pwwait").style.display="block";
+  for(let k=0;k<24;k++){ const ok=await pwReload(); if($("pwBox").style.display==="block") $("loginForm").style.display="none"; const r=pwRec(PW.u); if(ok&&r&&r.pc&&Date.now()-Date.parse(r.pc)<15*60000){ pwHide(); $("lgUser").value=PW.u; $("lgPass").focus(); $("lgErr").innerHTML=`<span style="color:#166534;font-weight:700">Your new password is ready. Sign in with it.</span>`; return; } await sleep(5000); }
+  $("loginForm").style.display="none"; $("pwStep2").querySelector(".pwwait").style.display="none"; $("lgErr").textContent="The change has not arrived yet. Wait a minute, then click the button again."; }
+async function pwReload(){ try{ if(DF.dir) return await dfOpenDir(DF.dir,true); const fh=FS_OK?await kvGet("dataFiles"):null; if(fh&&fh.length) return await dfUseHandles(fh,true); }catch(e){} return false; }
+function pwTipShow(){ const rec=pwRec($("lgUser").value); $("lgErr").innerHTML=!$("lgUser").value.trim()?"Type your username first.":rec&&rec.tip?`<span style="color:#1e3a8a">Your password tip: <b>${esc(rec.tip)}</b></span>`:"No password tip is saved for this username."; }
+/* admin: reset a user to the default password (they must choose their own at the next sign-in) */
+async function pwResetDefault(i){ const x=USERS[i]; if(!x) return; const p=defaultPw(x), m=$("uMsg");
+  if(!p){ m.textContent=`${x.n||x.u}: the name has no regimental number or surname, so there is no default. Use Edit to set a password and tick "Ask them to choose their own password".`; m.scrollIntoView({block:"center"}); return; }
+  Object.assign(x,await makeHash(p),{c:new Date().toISOString().slice(0,10),dflt:1,mc:1,ps:new Date().toISOString()}); delete x.pc; delete x.tip;
+  saveDraft(); renderUsers(); LOG("user",`Reset ${x.u} to the default password`); m.textContent=`${x.u} reset to the default password (first name . last name + regimental number). They must choose their own at the next sign-in. Click "Save users file" and put it in the folder to make it live.`; m.scrollIntoView({block:"center"}); }
+function pwSetup(){
+  $("pwForgot").onclick=e=>{ e.preventDefault(); pwShow("forgot"); }; $("pwTipLink").onclick=e=>{ e.preventDefault(); pwTipShow(); };
+  $("pwGo").onclick=pwGo; $("pwDoneBtn").onclick=pwDone; $("pwCopy").onclick=e=>{ e.preventDefault(); const t=`To: ${PW_MAIL.to}\nSubject: ${PW_MAIL.subject} - ${PW.u}\n\n${PW.body||""}`; navigator.clipboard&&navigator.clipboard.writeText(t).then(()=>toast("Email copied. Paste it into a new Outlook email."),()=>{}); }; $("pwAgain").onclick=e=>{ e.preventDefault(); if(PW.url) window.open(PW.url,"_blank","noopener"); };
+  $("pwBack").onclick=()=>{ if(PW.mode==="must"){ PW.pending=null; pwHide(); resetLoginVisuals(); return; } pwHide(); };
+  const wl=$("btnLogout"); if(wl&&!$("btnPwChange")){ const b=document.createElement("button"); b.id="btnPwChange"; b.textContent="Change password"; b.style.marginLeft="10px"; wl.after(b); b.onclick=()=>{ if(AUTH.user) pwShow("change",AUTH.user); }; }
+}
+
+setTimeout(()=>{ try{ pwSetup(); }catch(e){ console.warn("password",e); } },0);
 
 /* ---------------- Wire up ---------------- */
 function init(){
