@@ -1263,6 +1263,75 @@ tr.tt-frow input:focus{outline:2px solid #bcd0ff;border-color:var(--blue)}
   .btn{height:40px}
   .card h2{font-size:14.5px}
 }
+
+/* ===== update 15: Directors' weekly brief ===== */
+#dbDoc .dbp{background:#fff;max-width:820px;margin:0 auto;padding:34px 40px 26px;box-shadow:0 4px 18px rgba(0,0,0,.14);font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12.5px;line-height:1.45}
+.dbh{display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:2px solid #0F2A5C;padding-bottom:10px;margin-bottom:12px}
+.dbh img{height:78px}.dbh>div{text-align:center;flex:1}
+.dbt1{font-weight:800;font-size:17px;color:#0F2A5C;letter-spacing:.6px}.dbt2{font-size:12px;color:#333}.dbt3{font-weight:800;font-size:15px;margin-top:6px;letter-spacing:1px;color:#8b0a1f}
+.dbm{width:100%;border-collapse:collapse;margin:4px 0 10px}.dbm td{padding:2px 6px;vertical-align:top}.dbm td:first-child{width:70px;font-weight:700}
+#dbDoc h3{font-size:13.5px;color:#0F2A5C;margin:11px 0 5px;border-bottom:1px solid #c9d3ea;padding-bottom:3px;break-after:avoid}
+.dbk{margin:4px 0 6px;padding-left:20px}.dbk li{margin-bottom:3px}
+.dbn{background:#fff8e6;border:1px solid #ecd9a6;border-radius:6px;padding:6px 9px;margin:6px 0}
+table.dbt{border-collapse:collapse;width:100%;font-size:11.5px;break-inside:auto}
+table.dbt th,table.dbt td{border:.5px solid #555;padding:3px 6px;text-align:center}
+table.dbt th{background:#e8eef9;color:#0F2A5C}
+table.dbt .l{text-align:left}table.dbt .nw{white-space:nowrap}
+table.dbt tr.tot td{font-weight:700;background:#f3f5fa}
+table.dbl td{vertical-align:top}table.dbs{width:60%}
+.dbg{display:grid;grid-template-columns:1fr 430px;gap:14px;align-items:start}
+.dbe{color:#444;font-style:italic;margin:4px 0}
+.dbsig{margin-top:22px;width:290px;font-size:12px;break-inside:avoid}.dbsig .ln{border-top:.5px solid #000;margin-bottom:4px}
+.dbf{margin-top:16px;border-top:.5px solid #999;padding-top:4px;font-size:9px;color:#8b0a1f;text-align:center}
+#dbTo2,#dbNote{width:100%;box-sizing:border-box;border:1px solid #cdd5e3;border-radius:8px;padding:8px 10px;background:#f7f9fd;font:inherit;font-size:13px;resize:vertical}
+@media screen and (max-width:900px){ .dbg{grid-template-columns:1fr} #dbDoc .dbp{padding:18px 14px} .dbc{overflow-x:auto} }
+@media print{
+  body.db-print>*:not(#dbDoc){display:none!important}
+  body.db-print #dbDoc .dbp{box-shadow:none;max-width:none;padding:0}
+  body.db-print #dbDoc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ===== update 16: brief pages, cover, contents, page-flip viewer ===== */
+.dbpg{width:794px;height:1122px;box-sizing:border-box;background:#fff;margin:0 auto 22px;padding:40px 52px 54px;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.14);font-family:Arial,Helvetica,sans-serif;color:#111;font-size:12.5px;line-height:1.45;overflow:hidden}
+.dbpg .dbf{position:absolute;left:52px;right:52px;bottom:22px;display:flex;justify-content:space-between;gap:10px;margin:0}
+.dbtop{margin-top:0!important}
+.dbcover{display:flex;flex-direction:column;align-items:center;text-align:center;padding:70px 70px 50px;border-top:10px solid #0F2A5C;background:linear-gradient(180deg,#fff 0%,#fff 70%,#f4f6fb 100%)}
+.dbcs{width:430px;height:430px;object-fit:cover;border-radius:50%;margin:10px 0 26px;box-shadow:0 10px 26px rgba(15,42,92,.28)}
+.dbct{font-size:34px;font-weight:800;letter-spacing:2px;color:#0F2A5C}
+.dbcsub{font-size:19px;color:#333;margin-top:10px;line-height:1.35}
+.dbcper{font-size:16px;font-weight:700;color:#8b0a1f;margin-top:18px;line-height:1.4}
+.dbcmeta{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:34px;text-align:left;width:100%;font-size:12.5px;border-top:2px solid #C9A24A;padding-top:16px}
+.dbcmeta b{display:block;color:#0F2A5C;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.dbcdate{margin-top:auto;font-size:12px;color:#444}.dbcres{margin-top:6px;font-size:10px;color:#8b0a1f;font-weight:700;letter-spacing:.6px}
+table.dbtoc{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.dbtoc td{padding:9px 2px;border-bottom:1px dotted #9aa5bb}table.dbtoc td:last-child{text-align:right;font-weight:700;width:40px;color:#0F2A5C}
+table.dbtoc td.dots{width:auto}
+.dbc{margin-top:16px}
+.hctoc table.hqtoc{width:100%;border-collapse:collapse;font-size:15px}
+.hctoc table.hqtoc td{padding:8px 4px;border-bottom:1px dotted #9aa5bb}.hctoc table.hqtoc td:last-child{text-align:right;font-weight:700;width:60px;color:#0F2A5C}
+.fb-host{display:none;margin-bottom:16px}
+.fb-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.fb-pg{font-weight:700;color:#0F2A5C;font-size:13px;min-width:120px;text-align:center}
+.fb-tip{font-size:12px;color:#64708a}
+.fb-stage{position:relative;display:flex;justify-content:center;align-items:flex-start;overflow:hidden;padding-top:8px;background:radial-gradient(ellipse at center,#e9edf6 0%,#dde3ef 100%);border-radius:12px}
+.fb-book{position:relative;transform-origin:top center;perspective:2600px;cursor:pointer;flex-shrink:0}
+.fb-slot,.fb-front,.fb-back{position:absolute;top:0;height:100%;overflow:hidden;background:#fff}
+.fb-l{left:0;width:50%;box-shadow:-6px 6px 18px rgba(0,0,0,.18);background:linear-gradient(90deg,#fff 92%,#e6e9f0 100%)}
+.fb-r{left:50%;width:50%;box-shadow:6px 6px 18px rgba(0,0,0,.18)}
+.fb-book.single .fb-l{display:none}.fb-book.single .fb-r{left:0;width:100%}
+.fb-slot.empty{background:transparent;box-shadow:none}
+.fb-slot>*,.fb-front>*,.fb-back>*{margin:0!important;box-shadow:none!important}
+.fb-leaf{position:absolute;top:0;left:50%;width:50%;height:100%;transform-origin:left center;transform-style:preserve-3d;display:none;z-index:5}
+.fb-book.single .fb-leaf{left:0;width:100%}
+.fb-leaf.go{transition:transform .7s cubic-bezier(.45,.05,.3,1)}
+.fb-front,.fb-back{left:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.fb-back{transform:rotateY(180deg)}
+.fb-front.empty,.fb-back.empty{background:transparent}
+.fb-front::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.10),rgba(0,0,0,0) 18%);pointer-events:none}
+.fb-back::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.10),rgba(0,0,0,0) 18%);pointer-events:none}
+.fb-hidden{position:absolute!important;left:-30000px!important;top:0!important}
+@media print{ .fb-host{display:none!important} .fb-hidden{position:static!important;left:auto!important} .dbpg{box-shadow:none;margin:0;page-break-after:always;break-after:page} .dbpg:last-child{page-break-after:auto;break-after:auto} }
+@media print{ @page dbport{size:A4 portrait;margin:0} .dbpg{page:dbport} }
 </style>
 </head>
 <body>
@@ -1332,6 +1401,7 @@ tr.tt-frow input:focus{outline:2px solid #bcd0ff;border-color:var(--blue)}
       <button data-v="repeat"><span class="ico">&#9873;</span>Repeat persons</button>
       <button data-v="police"><span class="ico">&#128110;</span>Police officers</button>
       <button data-v="hq" class="hqnav"><span class="ico">&#9733;</span>High Command report</button>
+      <button data-v="brief" class="adm"><span class="ico">&#9998;</span>Directors' weekly brief</button>
       <button data-v="site"><span class="ico">&#128269;</span>Search all years</button>
       <button data-v="map"><span class="ico">&#128506;</span>Parish map</button>
       <button data-v="data"><span class="ico">&#8645;</span>Data source</button>
@@ -1442,6 +1512,30 @@ tr.tt-frow input:focus{outline:2px solid #bcd0ff;border-color:var(--blue)}
         <p class="hint" style="margin:8px 0 0">Made a mistake? Click <b>&#9998; Correct</b> on your entry: it opens Microsoft Forms, where you can edit the answers you submitted.</p></div>
     </section>
 
+    <!-- DIRECTORS' WEEKLY BRIEF (update 15, admins only) -->
+    <section class="view adm" id="v-brief">
+      <div class="card noprint">
+        <h2 style="margin:0">Directors' weekly brief</h2>
+        <p class="hint" style="margin:2px 0 10px">A short island-wide report on serious crimes before the courts and notable convictions for the week. Serious crime categories and sentence bands follow the High Command report options.</p>
+        <div class="row" style="gap:12px;align-items:flex-end">
+          <div class="fld"><label for="dbFrom">Date from</label><input type="date" id="dbFrom"></div>
+          <div class="fld"><label for="dbTo">Date to</label><input type="date" id="dbTo"></div>
+          <button class="btn ghost sm" id="dbThis">This week</button><button class="btn ghost sm" id="dbLast">Last week</button>
+          <button class="btn" id="dbGo">Build brief</button>
+          <button class="btn ghost" id="dbPrint" disabled>&#128438; Save PDF&hellip;</button>
+          <button class="btn ghost" id="dbMail" disabled>&#9993; Email</button>
+        </div>
+        <div class="row" style="gap:12px;margin-top:10px;align-items:flex-start">
+          <div class="fld" style="flex:1;min-width:260px"><label for="dbTo2">To (one per line) &middot; <a href="#" id="dbToReset" style="font-weight:400">reset to the Directors</a></label><textarea id="dbTo2" rows="2"></textarea></div>
+          <div class="fld" style="min-width:220px"><label for="dbPrepN">Prepared by</label><input type="text" id="dbPrepN" list="prepNames" style="min-width:0"><input type="text" id="dbPrepT" list="prepTitles" style="min-width:0;margin-top:6px" title="Title"></div>
+          <div class="fld" style="flex:1;min-width:260px"><label for="dbNote">Your comments (optional, printed in the brief)</label><textarea id="dbNote" rows="2" placeholder="e.g. Matters to watch next week"></textarea></div>
+        </div>
+      </div>
+      <div id="dbBook" class="fb-host"></div>
+      <div id="dbDoc"></div>
+    </section>
+    <datalist id="prepNames"></datalist><datalist id="prepTitles"><option value="Chief Prosecution Liaison Officer"><option value="Deputy Chief Prosecution Liaison Officer"></datalist>
+
     <!-- DATE CHECKS (update 13) -->
     <section class="view" id="v-datechk">
       <div class="card">
@@ -1510,11 +1604,13 @@ tr.tt-frow input:focus{outline:2px solid #bcd0ff;border-color:var(--blue)}
             <div style="margin-top:12px"><b style="font-size:13.5px">Main offence categories</b><div id="hqCats" style="margin-top:6px"></div></div>
             <div style="margin-top:12px"><b style="font-size:13.5px">Notable convictions and sentences</b><div class="hint" style="font-size:12px">Categories for "Convictions in serious crimes", "Sentences" and "Notable convictions".</div><div class="hqcatbox" id="hqConvCats"></div><div style="margin-top:6px;font-size:12.5px"><b>Sentence bands to show</b> <span class="hint">(click to switch on or off)</span></div><div class="chips" id="hqBands"></div></div>
             <div style="margin-top:12px"><b style="font-size:13.5px">Disposals and non-convictions</b><div class="hint" style="font-size:12px">Categories for "How cases were disposed", "Reasons for non-conviction" and "Notable non-conviction disposals".</div><div class="hqcatbox" id="hqNonCats"></div></div>
+            <div class="row" style="gap:10px;margin-top:12px"><div class="fld" style="flex:1;min-width:200px"><label for="hqPrepN">Prepared by</label><input type="text" id="hqPrepN" list="prepNames" style="min-width:0"></div><div class="fld" style="flex:1;min-width:200px"><label for="hqPrepT">Title</label><input type="text" id="hqPrepT" list="prepTitles" style="min-width:0"></div></div>
             <div class="fld" style="margin-top:12px"><label for="hqCmt">Chief PLO's comments (printed in the "Chief PLO's comments" section)</label><textarea id="hqCmt" rows="5" style="width:100%;border:1px solid #cdd5e3;border-radius:8px;padding:8px;font:inherit;font-size:13px"></textarea></div>
           </div>
         </div>
         <div id="hqMsg"></div>
       </div>
+      <div id="hqBook" class="fb-host"></div>
       <div id="hqDoc"></div>
     </section>
 
@@ -2213,7 +2309,7 @@ async function graphLoad(){
 }
 
 /* ---------------- UI: views, units, settings ---------------- */
-const VIEWS={datechk:["Date checks","Entries with a future date of appearance or a weekend date, to be corrected"],latest:["Latest entries","The newest court log entries as they are submitted"],police:["Police officers before the court","Police officers who appeared before the court as accused (calling recorded from 2023)"],map:["Parish map","Island-wide picture by parish: click a parish to lift it out and see its courts, figures and warrants"],activity:["Activity log","Who did what in the portal, on this computer and on logs you add"],site:["Search all years","One search across every court log entry from 2021 to today"],dashboard:["Dashboard","Key figures, trends and your follow-up list"],find:["Find a matter","Search entries and see each accused's appearance history"],repeat:["Repeat persons","Possible repeat accused and victims across divisions"],hq:["High Command report","Chief PLO weekly summary across all divisions"],users:["Users & passwords","Add PLOs, set their passwords and the divisions they can open"],reports:["Generate reports","Choose your division and reporting period"],data:["Data source","Where the form responses come from"],setup:["Setup & settings","One-time connection and report options"],guide:["How it works","Moving from Google Forms/Sheets to Microsoft Forms and Excel"]};
+const VIEWS={brief:["Directors' weekly brief","Serious crimes before the courts and notable convictions, for the Directors"],datechk:["Date checks","Entries with a future date of appearance or a weekend date, to be corrected"],latest:["Latest entries","The newest court log entries as they are submitted"],police:["Police officers before the court","Police officers who appeared before the court as accused (calling recorded from 2023)"],map:["Parish map","Island-wide picture by parish: click a parish to lift it out and see its courts, figures and warrants"],activity:["Activity log","Who did what in the portal, on this computer and on logs you add"],site:["Search all years","One search across every court log entry from 2021 to today"],dashboard:["Dashboard","Key figures, trends and your follow-up list"],find:["Find a matter","Search entries and see each accused's appearance history"],repeat:["Repeat persons","Possible repeat accused and victims across divisions"],hq:["High Command report","Chief PLO weekly summary across all divisions"],users:["Users & passwords","Add PLOs, set their passwords and the divisions they can open"],reports:["Generate reports","Choose your division and reporting period"],data:["Data source","Where the form responses come from"],setup:["Setup & settings","One-time connection and report options"],guide:["How it works","Moving from Google Forms/Sheets to Microsoft Forms and Excel"]};
 function showView(v){
   if((v==="users"||v==="setup"||v==="activity") && !(AUTH.user&&AUTH.user.r==="admin")) v="reports";
   if(v==="activity") alRender();
@@ -2227,6 +2323,7 @@ function showView(v){
   if(v==="repeat") renderRepeat();
   if(v==="latest") renderLatest();
   if(v==="datechk"){ dcSetup(); renderDc(); }
+  if(v==="brief"){ if(!(AUTH.user&&AUTH.user.r==="admin")){ showView("dashboard"); return; } dbSetup(); dbBuild(); }
   if(v==="police"){ poSetup(); poShow(); }
   if(v==="site") loadSite();
   if(v==="map") mapShow();
@@ -4084,7 +4181,7 @@ function hqInit(){
   $("hqCats").innerHTML=LBL_CAT.concat(["Other categories"]).map(c=>`<label><input type="checkbox" value="${esc(c)}" ${!cs||cs.has(c)?"checked":""}> ${esc(c)}</label>`).join("");
   $("hqCats").querySelectorAll("input").forEach(c=>c.onchange=()=>{ const all=[...$("hqCats").querySelectorAll("input")]; lsSet("plo.hqCats",JSON.stringify(all.every(x=>x.checked)?null:all.filter(x=>x.checked).map(x=>x.value))); hqScopeLbl(); });
   if(!$("hqFrom").value){ $("hqFrom").value=$("dFrom").value; $("hqTo").value=$("dTo").value; }
-  $("hqCmt").value=lsGet("plo.hqCmt","");
+  $("hqCmt").value=lsGet("plo.hqCmt",""); try{ prepFill("hqPrepN","hqPrepT"); }catch(e){}
   hqOptsInit(); hqCount(); hqScopeLbl();
 }
 function hqCount(){ const n=$("hqSecs").querySelectorAll("input:checked").length; $("hqN").textContent=`${n} section${n===1?"":"s"} chosen`; }
@@ -4120,7 +4217,7 @@ const BASEOPT=()=>({responsive:false,animation:false,devicePixelRatio:4,plugins:
 
 /* ---------- sections ---------- */
 const HQ_BUILD={
- cover(D){ const who=AUTH.user?AUTH.user.n:""; const scope=D.us?D.us.join(", "):"All divisions and formations"; return `<section class="hcpage hccover"><div class="hccv"><div class="hccl"><img src="${lsGet("plo.logo","")||JCF_CREST}" alt=""><div class="org">JAMAICA<br>CONSTABULARY<br>FORCE<i>Rule of Law &bull; Respect for All &bull; A Force for Good</i></div><img class="hcs" src="${SEAL_HI}" alt=""></div><h1>Chief Prosecution Liaison Officer's<br>Weekly Report to High Command</h1><div class="hcper">${esc(fmt.long(D.from))} to ${esc(fmt.long(D.to))}</div><div class="hcsc"><b>Scope:</b> ${esc(scope.length>300?scope.slice(0,300)+"…":scope)}<br><b>Offence categories:</b> ${esc(D.cs?D.cs.join(", "):"All")}</div><div class="hcby">Prepared by ${esc(who)}<br>Office of the Chief PLO, c/o CIB HQ · plo.cibhq@jcf.gov.jm<br>${esc(fmt.head(todayDn()))}</div><div class="hcsrc">Source: PLOs' Daily Court Appearance Submissions · data as of ${esc(dataAsOf())}</div></div></section>`; },
+ cover(D){ const who=AUTH.user?AUTH.user.n:""; const scope=D.us?D.us.join(", "):"All divisions and formations"; return `<section class="hcpage hccover"><div class="hccv"><div class="hccl"><img src="${lsGet("plo.logo","")||JCF_CREST}" alt=""><div class="org">JAMAICA<br>CONSTABULARY<br>FORCE<i>Rule of Law &bull; Respect for All &bull; A Force for Good</i></div><img class="hcs" src="${SEAL_HI}" alt=""></div><h1>Chief Prosecution Liaison Officer's<br>Weekly Report to High Command</h1><div class="hcper">${esc(fmt.long(D.from))} to ${esc(fmt.long(D.to))}</div><div class="hcsc"><b>Scope:</b> ${esc(scope.length>300?scope.slice(0,300)+"…":scope)}<br><b>Offence categories:</b> ${esc(D.cs?D.cs.join(", "):"All")}</div><div class="hcby">Prepared by ${esc(prepGet().n)}, ${esc(prepGet().t)}<br>Office of the Chief PLO, c/o CIB HQ · plo.cibhq@jcf.gov.jm<br>${esc(fmt.head(todayDn()))}</div><div class="hcsrc">Source: PLOs' Daily Court Appearance Submissions · data as of ${esc(dataAsOf())}</div></div></section>`; },
  exec(D){ const a=m(D.P),p=m(D.PP),l=m(D.LY),y=m(D.Y); const ploN=new Set(D.P.map(r=>r.plo).filter(Boolean)).size;
   const t=(lab,v,pv,lv,sub)=>`<div class="hqk"><span>${lab}</span><b>${typeof v==="number"?nf(v):v}</b><small>vs last period ${chg(typeof v==="number"?v:0,pv)}${lv!=null?` · vs same period last year ${chg(typeof v==="number"?v:0,lv)}`:""}</small>${sub?`<em>${sub}</em>`:""}</div>`;
   const body=`<div class="hqkg">${t("Appearances",a.ap,p.ap,l.ap,`${nf(y.ap)} in ${D.yr}`)}${t("New matters",a.nw,p.nw,l.nw,`${nf(y.nw)} in ${D.yr}`)}${t("Disposals",a.ds,p.ds,l.ds,`${nf(y.ds)} in ${D.yr}`)}${t("Convictions",a.cv,p.cv,l.cv,`${nf(y.cv)} in ${D.yr}`)}<div class="hqk"><span>Conviction rate</span><b>${pcs(a.cv,a.ds)}</b><small>last period ${pcs(p.cv,p.ds)} · same period last year ${pcs(l.cv,l.ds)}</small><em>${pcs(y.cv,y.ds)} in ${D.yr}</em></div>${t("Bail offered or varied",a.bail,p.bail,l.bail,`${nf(y.bail)} in ${D.yr}`)}${t("Remanded in custody",a.rem,p.rem,l.rem,`${nf(y.rem)} in ${D.yr}`)}<div class="hqk"><span>PLOs submitting</span><b>${ploN}</b><small>${nf(a.ap)} entries · ${ploN?Math.round(a.ap/ploN):0} per PLO</small><em>${new Set(D.P.map(r=>r.unit)).size} divisions/formations</em></div></div>`;
@@ -4242,7 +4339,7 @@ const HQ_BUILD={
   const body=`<table class="hqt sm"><thead><tr><th class="l">PLO division / formation</th><th>Entries (period)</th><th>PLOs submitting (period)</th><th>Entries per PLO (period)</th><th>Entries (${D.yr})</th><th>On time (same or next day)</th><th>After hours</th><th>Weekend</th></tr></thead><tbody>${rows.map(([k,o])=>{ const ot=Math.round(o.ok/o.y*100); return `<tr><td class="l">${esc(k)}</td><td>${nf(o.p)}</td><td>${o.pp.size}</td><td>${o.pp.size?Math.round(o.p/o.pp.size):"–"}</td><td>${nf(o.y)}</td><td style="${ot<60?"color:#b91c1c;font-weight:700":ot>=90?"color:#166534;font-weight:700":""}">${ot}%</td><td>${o.tm?pcs(o.aft,o.tm):"–"}</td><td>${pcs(o.wk,o.y)}</td></tr>`; }).join("")}</tbody></table>`;
   const zero=rows.filter(([k,o])=>!o.p).map(([k])=>k);
   return hqPage("PLO activity by division","Entries, timeliness and working hours",body,[zero.length?`No entries this period from: <b>${zero.map(esc).join(", ")}</b>.`:"Every division and formation submitted entries this period.",`On time = the entry was submitted on the day of the sitting or the next day.`],D); },
- comments(D){ const t=$("hqCmt").value.trim(); return hqPage("Chief PLO's comments","For the attention of High Command",`<div class="hqc">${t?br(t):"<i>No comments entered.</i>"}</div><div class="hqsig">${esc(AUTH.user?AUTH.user.n:"")}<br>Chief Prosecution Liaison Officer<br>Office of the Chief PLO, c/o CIB HQ</div>`,null,D); }
+ comments(D){ const t=$("hqCmt").value.trim(); return hqPage("Chief PLO's comments","For the attention of High Command",`<div class="hqc">${t?br(t):"<i>No comments entered.</i>"}</div><div class="hqsig">${esc(prepGet().n)}<br>${esc(prepGet().t)}<br>Office of the Chief PLO, c/o CIB HQ</div>`,null,D); }
 };
 /* ---------- High Command report: options for notable matters and sentence bands ---------- */
 const SENT_BANDS=["Life","15 years and over","10 to 14 years","5 to 9 years","Under 5 years","Suspended sentence","Non-custodial","Custody, term not stated","Not stated"];
@@ -4456,6 +4553,18 @@ function hqGenerate(){
   $("hqDoc").style.setProperty("--hqseal",`url("${SEAL_HI}")`); $("hqDoc").innerHTML=h; const npg=hqSplit(); $("hqMsg").innerHTML=`<div class="notice info">${order.length} section(s), ${npg} page(s) · ${nf(D.P.length)} appearances in the period. Review below, then save it as <b>PDF</b>, <b>Word</b> or <b>PowerPoint</b>.</div>`;
   if(typeof Chart!=="undefined"){ if(window.ChartDataLabels) Chart.register(window.ChartDataLabels); for(const x of HQC){ const el=$(x.id); if(el) x.ch=new Chart(el,x.cfg); } }
   $("btnHqPrint").disabled=false; $("btnHqWord").disabled=false; $("btnHqPpt").disabled=false;
+  try{ hqToc(D); }catch(e){ console.warn("contents",e); }
+  try{ const pg=$("hqDoc").querySelector(".hcpage"); fbOpen("hq",$("hqBook"),$("hqDoc"),".hcpage",{w:pg.offsetWidth||1056,h:Math.max(...[...$("hqDoc").querySelectorAll(".hcpage")].map(x=>x.offsetHeight),816)}); }catch(e){ console.warn("book",e); }
+}
+/* contents page after the cover; page numbers follow */
+function hqToc(D){ const doc=$("hqDoc"), pages=[...doc.querySelectorAll(".hcpage")]; if(pages.length<3) return;
+  const at=pages[0].classList.contains("hccover")?1:0, ent=[];
+  pages.forEach((pg,i)=>{ if(pg.classList.contains("hccover")) return; const h=pg.querySelector(".hct h2"); const t=h?h.textContent.trim():""; if(!t||/\(continued\)$/.test(t)) return; ent.push([t,i+2]); });
+  const wrap=document.createElement("div"); const prev=HQP; HQP=at;
+  wrap.innerHTML=hqPage("Contents",`${ent.length} sections · ${esc(fmt.long(D.from))} to ${esc(fmt.long(D.to))}`,`<table class="hqtoc">${ent.map(([t,n])=>`<tr><td>${esc(t)}</td><td>${n}</td></tr>`).join("")}</table>`,null,D); HQP=prev;
+  const sec=wrap.firstElementChild; sec.classList.add("hctoc"); pages[at].before(sec);
+  [...doc.querySelectorAll(".hcpage")].forEach((p,i)=>{ const s=p.querySelector(".hcf span:last-child"); if(s) s.textContent=s.textContent.replace(/page \d+/,"page "+(i+1)); });
+  const msg=$("hqMsg").querySelector(".notice"); if(msg) msg.innerHTML=msg.innerHTML.replace(/(\d+) page\(s\)/,(m,n)=>`${+n+1} page(s)`);
 }
 function hqPrint(){ if(!$("hqDoc").innerHTML) return; const t=document.title; const D=hqData(); document.title=`Chief PLO Weekly Report to High Command ${D?fmt.ord(D.from)+" to "+fmt.ord(D.to):""}`; document.body.classList.add("print-hq"); setTimeout(()=>{ window.print(); document.title=t; setTimeout(()=>document.body.classList.remove("print-hq"),300); },80); }
 
@@ -5400,6 +5509,142 @@ function mobSetup(){
 }
 
 setTimeout(()=>{ try{ ttSetup(); }catch(e){ console.warn("tables",e); } try{ mobSetup(); }catch(e){ console.warn("mobile",e); } },0);
+
+/* ===================== Update 15: Directors' weekly brief (admins only) ===================== */
+const DB={chart:null};
+const DB_TO_DEF="Superintendent Balvey Thomas, Director of Investigations\nDSP Eardley Ledgister, Director of Linked Investigations";
+const PREP_TITLES=["Chief Prosecution Liaison Officer","Deputy Chief Prosecution Liaison Officer"];
+function prepGet(){ return {n:lsGet("plo.prepBy","")||(AUTH.user?AUTH.user.n:""),t:lsGet("plo.prepTitle","")||PREP_TITLES[0]}; }
+function prepFill(nId,tId,onchg){ const n=$(nId), t=$(tId); if(!n||!t) return; const p=prepGet(); n.value=p.n; t.value=p.t;
+  const users=(typeof loginList==="function"?loginList():USERS)||[]; const dl=$("prepNames");
+  if(dl) dl.innerHTML=users.filter(u=>u.r==="admin"&&u.a!==0).map(u=>`<option value="${esc(u.n)}">`).join("");
+  n.onchange=()=>{ lsSet("plo.prepBy",n.value.trim()); prepSync(); onchg&&onchg(); }; t.onchange=()=>{ lsSet("plo.prepTitle",t.value.trim()); prepSync(); onchg&&onchg(); }; }
+function prepSync(){ const p=prepGet(); [["dbPrepN","dbPrepT"],["hqPrepN","hqPrepT"]].forEach(([a,b])=>{ if($(a)) $(a).value=p.n; if($(b)) $(b).value=p.t; }); }
+function dbWeek(off){ const t=todayDn(), w=dow(t); let mon=t-((w+6)%7); if(off) mon-=7*off; return [mon,mon+4]; }
+function dbDefault(){ const w=dow(todayDn()); return dbWeek(w===5||w===6||w===0?0:1); }
+function dbSetup(){ if(DB.ui) return; DB.ui=true;
+  const [a,b]=dbDefault(); $("dbFrom").value=fmt.iso(a); $("dbTo").value=fmt.iso(b);
+  $("dbTo2").value=lsGet("plo.dbTo",DB_TO_DEF); $("dbNote").value="";
+  prepFill("dbPrepN","dbPrepT",dbBuild);
+  $("dbThis").onclick=()=>{ const [x,y]=dbWeek(0); $("dbFrom").value=fmt.iso(x); $("dbTo").value=fmt.iso(y); dbBuild(); };
+  $("dbLast").onclick=()=>{ const [x,y]=dbWeek(1); $("dbFrom").value=fmt.iso(x); $("dbTo").value=fmt.iso(y); dbBuild(); };
+  $("dbGo").onclick=dbBuild; $("dbPrint").onclick=dbPrint; $("dbMail").onclick=dbMail;
+  $("dbTo2").onchange=()=>{ lsSet("plo.dbTo",$("dbTo2").value); dbBuild(); };
+  $("dbToReset").onclick=e=>{ e.preventDefault(); $("dbTo2").value=DB_TO_DEF; lsSet("plo.dbTo",DB_TO_DEF); dbBuild(); };
+  $("dbNote").oninput=()=>{ clearTimeout(DB.nt); DB.nt=setTimeout(dbBuild,600); };
+}
+function dbData(){
+  const from=isoToDn($("dbFrom").value), to=isoToDn($("dbTo").value); if(from==null||to==null||to<from) return null;
+  const R=S.rows, P=R.filter(r=>r.dateN>=from&&r.dateN<=to), PP=R.filter(r=>r.dateN>=from-7&&r.dateN<=to-7);
+  return {from,to,P,PP,cats:hqConvCats(),bands:hqBands()};
+}
+function dbFig(rows){ return {ap:rows.length,nw:rows.filter(r=>r.newCase).length,ds:rows.filter(r=>r.disposed).length,cv:rows.filter(r=>r.convicted).length,
+  bail:rows.filter(r=>r.isBail).length,rem:rows.filter(r=>/remand/i.test(r.status||"")).length,bw:rows.filter(r=>/bench warrant (issued|ordered)/i.test((r.court||"")+" "+(r.status||""))).length}; }
+function dbChg(a,b){ if(!a&&!b) return "–"; if(!b) return "new"; const p=Math.round((a-b)/b*100); return p>0?`▲ ${p}%`:p<0?`▼ ${Math.abs(p)}%`:"no change"; }
+const s_=(n,one,many)=>n===1?one:many;
+function dbBuild(){
+  const D=dbData(), out=$("dbDoc"); if(!D){ out.innerHTML=`<div class="empty">Choose a valid week.</div>`; fbClose("db"); return; }
+  if(!S.rows.length){ out.innerHTML=`<div class="empty">Load the responses first (Data source).</div>`; fbClose("db"); return; }
+  const F=dbFig(D.P), G=dbFig(D.PP), cats=D.cats, prep=prepGet();
+  const ser=cats.map(c=>{ const x=D.P.filter(r=>catOf(r)===c); return {c,ap:x.length,nw:x.filter(r=>r.newCase).length,ds:x.filter(r=>r.disposed).length,cv:x.filter(r=>r.convicted).length}; }).filter(x=>x.ap);
+  const sAll=D.P.filter(r=>cats.includes(catOf(r))), sF=dbFig(sAll);
+  const conv=D.P.filter(r=>r.convicted&&cats.includes(catOf(r))&&D.bands.includes(sentenceBand(r))).sort((a,b)=>SENT_BANDS.indexOf(sentenceBand(a))-SENT_BANDS.indexOf(sentenceBand(b))||cats.indexOf(catOf(a))-cats.indexOf(catOf(b))||a.dateN-b.dateN);
+  const nonc=D.P.filter(r=>r.disposed&&!r.convicted&&cats.includes(catOf(r)));
+  const grp={}; nonc.forEach(r=>{ const g=nonConvGroup(r); grp[g]=(grp[g]||0)+1; }); const gk=Object.keys(grp).sort((a,b)=>grp[b]-grp[a]);
+  const pol=new Set(D.P.filter(r=>/police/i.test(r.calling||"")).map(r=>low(r.accused))).size;
+  const per=`${fmt.mid(D.from)} to ${fmt.mid(D.to)}`;
+  const kp=[]; kp.push(`<b>${nf(F.ap)}</b> court appearances were recorded island-wide (${dbChg(F.ap,G.ap)} on the previous week), with <b>${nf(F.ds)}</b> ${s_(F.ds,"disposal","disposals")} and <b>${nf(F.cv)}</b> ${s_(F.cv,"conviction","convictions")}.`);
+  if(ser.length){ const top=ser.slice().sort((a,b)=>b.ap-a.ap)[0]; kp.push(`Serious crimes accounted for <b>${nf(sF.ap)}</b> appearances; <b>${esc(top.c)}</b> was the largest category (${nf(top.ap)}).`); }
+  if(conv.length) kp.push(`<b>${nf(conv.length)}</b> notable ${s_(conv.length,"conviction","convictions")}; the most severe sentence band was <b>${esc(sentenceBand(conv[0]))}</b> (${esc(catOf(conv[0]))}, ${esc(conv[0].courtIn||"")}).`); else kp.push("No notable convictions were recorded in the priority categories this week.");
+  if(nonc.length) kp.push(`<b>${nf(nonc.length)}</b> serious ${s_(nonc.length,"matter was","matters were")} disposed without a conviction, mainly <i>${esc(gk[0])}</i> (${nf(grp[gk[0]])}).`);
+  if(pol) kp.push(`<b>${nf(pol)}</b> police ${s_(pol,"officer","officers")} appeared before the court as accused this week.`);
+  const note=$("dbNote").value.trim(), to=$("dbTo2").value.trim().split(/\r?\n/).filter(Boolean);
+  const head=`<div class="dbh"><img src="${lsGet("plo.logo","")||JCF_CREST}" alt=""><div><div class="dbt1">JAMAICA CONSTABULARY FORCE</div><div class="dbt2">Office of the Chief Prosecution Liaison Officer · c/o CIB HQ</div><div class="dbt3">PLO WEEKLY BRIEF</div></div><img src="${SEAL_HI}" alt=""></div>`;
+  const rowsF=[["Court appearances","ap"],["New matters","nw"],["Disposals","ds"],["Convictions","cv"],["Bail offers","bail"],["Remanded in custody","rem"],["Bench warrants issued","bw"]];
+  /* page bodies (cover and contents are added after) */
+  const pages=[];
+  pages.push({sec:["1. Key points","2. The week in figures"],html:`${head}
+   <table class="dbm"><tr><td>To:</td><td>${to.map(esc).join("<br>")}</td></tr><tr><td>From:</td><td>${esc(prep.n)}, ${esc(prep.t)}</td></tr><tr><td>Date:</td><td>${esc(fmt.long(todayDn()))}</td></tr><tr><td>Subject:</td><td><b>Serious crimes before the courts and notable convictions, ${esc(per)}</b></td></tr></table>
+   <h3>1. Key points</h3><ul class="dbk">${kp.map(x=>`<li>${x}</li>`).join("")}</ul>${note?`<div class="dbn"><b>${esc(prep.t)}'s comments:</b> ${br(note)}</div>`:""}
+   <h3>2. The week in figures</h3>
+   <table class="dbt"><thead><tr><th class="l">Island-wide</th><th>This week</th><th>Previous week</th><th>Change</th><th>Serious crimes this week</th></tr></thead><tbody>${rowsF.map(([l,k])=>`<tr><td class="l">${l}</td><td><b>${nf(F[k])}</b></td><td>${nf(G[k])}</td><td>${dbChg(F[k],G[k])}</td><td>${nf(sF[k])}</td></tr>`).join("")}</tbody></table>`});
+  const chH=Math.max(200,ser.length*34+60);
+  pages.push({sec:["3. Serious crimes before the courts"],html:`<h3 class="dbtop">3. Serious crimes before the courts</h3>
+   ${ser.length?`<table class="dbt"><thead><tr><th class="l">Category</th><th>Appearances</th><th>New matters</th><th>Disposals</th><th>Convictions</th></tr></thead><tbody>${ser.map(x=>`<tr><td class="l">${esc(x.c)}</td><td>${nf(x.ap)}</td><td>${nf(x.nw)}</td><td>${nf(x.ds)}</td><td>${nf(x.cv)}</td></tr>`).join("")}<tr class="tot"><td class="l">Total</td><td>${nf(sF.ap)}</td><td>${nf(sF.nw)}</td><td>${nf(sF.ds)}</td><td>${nf(sF.cv)}</td></tr></tbody></table>
+   <div class="dbc"><canvas id="dbChart" width="680" height="${chH}" style="width:680px;height:${chH}px"></canvas></div>`:`<p class="dbe">No appearances in the priority categories this week.</p>`}`});
+  const PER=13, cv=conv.slice(0,39), chunks=[]; for(let i=0;i<Math.max(1,cv.length);i+=PER) chunks.push(cv.slice(i,i+PER));
+  chunks.forEach((ch,ci)=>pages.push({sec:ci?[]:["4. Notable convictions"],html:`<h3 class="dbtop">4. Notable convictions${ci?" (continued)":""}</h3>
+   ${ch.length?`<table class="dbt dbl"><thead><tr><th>#</th><th class="l">Date</th><th class="l">Accused</th><th class="l">Offence(s)</th><th class="l">Court</th><th class="l">Division</th><th class="l">Sentence</th></tr></thead><tbody>${ch.map((r,i)=>`<tr><td>${ci*PER+i+1}</td><td class="l nw">${fmt.dmy(r.dateN)}</td><td class="l">${esc(r.accused)}</td><td class="l">${esc(String(r.offences||"").slice(0,110))}</td><td class="l">${esc(r.courtIn)}</td><td class="l">${esc(r.unit)}</td><td class="l"><b>${esc(sentenceBand(r))}</b>${r.dispDetails?`<br><small>${esc(String(r.dispDetails).slice(0,110))}</small>`:""}</td></tr>`).join("")}</tbody></table>${ci===chunks.length-1&&conv.length>cv.length?`<p class="dbe">Showing the ${cv.length} most severe of ${conv.length}.</p>`:""}`:`<p class="dbe">No convictions in the priority categories this week.</p>`}`}));
+  pages.push({sec:["5. Serious matters disposed without a conviction"],html:`<h3 class="dbtop">5. Serious matters disposed without a conviction</h3>
+   ${nonc.length?`<table class="dbt dbs"><thead><tr><th class="l">Reason</th><th>Matters</th></tr></thead><tbody>${gk.map(k=>`<tr><td class="l">${esc(k)}</td><td>${nf(grp[k])}</td></tr>`).join("")}<tr class="tot"><td class="l">Total</td><td>${nf(nonc.length)}</td></tr></tbody></table>`:`<p class="dbe">None this week.</p>`}
+   <div class="dbsig"><div class="ln"></div>${esc(prep.n)}<br>${esc(prep.t)}<br>Office of the Chief PLO, c/o CIB HQ</div>`});
+  const N=pages.length+2;
+  const toc=[]; pages.forEach((p,i)=>p.sec.forEach(t=>toc.push([t,i+3])));
+  const foot=n=>`<div class="dbf"><span>RESTRICTED – JCF OFFICIAL USE ONLY · Source: PLOs' Daily Court Appearance Submissions · ${esc(per)}</span><span>page ${n} of ${N}</span></div>`;
+  const cover=`<section class="dbpg dbcover"><img class="dbcs" src="${SEAL_HI}" alt="PLO seal"><div class="dbct">PLO WEEKLY BRIEF</div><div class="dbcsub">Serious crimes before the courts<br>and notable convictions</div><div class="dbcper">${esc(fmt.long(D.from))}<br>to ${esc(fmt.long(D.to))}</div>
+    <div class="dbcmeta"><div><b>Prepared for</b>${to.map(esc).join("<br>")}</div><div><b>Prepared by</b>${esc(prep.n)}<br>${esc(prep.t)}<br>Office of the Chief PLO, c/o CIB HQ</div></div>
+    <div class="dbcdate">${esc(fmt.head(todayDn()))}</div><div class="dbcres">RESTRICTED – JCF OFFICIAL USE ONLY</div></section>`;
+  const contents=`<section class="dbpg">${head}<h3 class="dbtop">Contents</h3><table class="dbtoc">${toc.map(([t,n])=>`<tr><td>${esc(t)}</td><td class="dots"></td><td>${n}</td></tr>`).join("")}</table>${foot(2)}</section>`;
+  out.innerHTML=cover+contents+pages.map((p,i)=>`<section class="dbpg">${p.html}${foot(i+3)}</section>`).join("");
+  DB.txt={per,kp:kp.map(x=>x.replace(/<[^>]+>/g,"")),note};
+  if(ser.length&&typeof Chart!=="undefined"){ if(window.ChartDataLabels) Chart.register(window.ChartDataLabels); if(DB.chart) try{ DB.chart.destroy(); }catch(e){}
+    DB.chart=new Chart($("dbChart"),{type:"bar",data:{labels:ser.map(x=>x.c),datasets:[{label:"Appearances",data:ser.map(x=>x.ap),backgroundColor:"#1E4BD2",borderRadius:3,maxBarThickness:22}]},
+      options:{indexAxis:"y",responsive:false,animation:false,devicePixelRatio:3,layout:{padding:{right:30}},plugins:{legend:{display:false},title:{display:true,text:"Appearances by serious crime category",font:{size:13,weight:"bold"},color:"#0F2A5C"},datalabels:{anchor:"end",align:"end",font:{size:11,weight:"bold"},color:"#111",formatter:v=>v?Number(v).toLocaleString():""}},
+        scales:{x:{beginAtZero:true,grid:{color:"#e8ebf1"},ticks:{precision:0,font:{size:10}}},y:{grid:{display:false},ticks:{font:{size:11}}}}}}); }
+  $("dbPrint").disabled=false; $("dbMail").disabled=false; LOG("report",`Directors' weekly brief ${per}`);
+  fbOpen("db",$("dbBook"),out,".dbpg",{w:794,h:1122});
+}
+function dbPrint(){ const d=$("dbDoc"); if(!d.querySelector(".dbpg")) return; const home=d.parentNode, nx=d.nextSibling; document.body.appendChild(d); document.body.classList.add("db-print");
+  const back=()=>{ document.body.classList.remove("db-print"); home.insertBefore(d,nx); window.removeEventListener("afterprint",back); };
+  window.addEventListener("afterprint",back); setTimeout(()=>{ window.print(); setTimeout(()=>{ if(d.parentNode===document.body) back(); },800); },120); }
+function dbMail(){ const t=DB.txt; if(!t) return; const p=prepGet();
+  const body=`Good day Sir,\n\nPlease see attached the PLO Weekly Brief for ${t.per}.\n\nKey points:\n${t.kp.map(x=>"• "+x).join("\n")}${t.note?"\n\nComments: "+t.note:""}\n\nRegards,\n${p.n}\n${p.t}\nOffice of the Chief PLO, c/o CIB HQ`;
+  const u="https://outlook.office.com/mail/deeplink/compose?subject="+encodeURIComponent("PLO Weekly Brief – "+t.per)+"&body="+encodeURIComponent(body);
+  window.open(u,"_blank","noopener"); toast("Save the brief as PDF and attach it to the email."); }
+
+/* ===================== Page-flip book viewer (Directors' brief and High Command report) ===================== */
+const FB={};
+function fbClose(key){ const f=FB[key]; if(!f) return; f.host.innerHTML=""; f.host.style.display="none"; f.doc.classList.remove("fb-hidden"); delete FB[key]; }
+function fbFaces(doc,sel){ return [...doc.querySelectorAll(sel)].map(pg=>{ const c=pg.cloneNode(true); c.removeAttribute("id");
+  const src=[...pg.querySelectorAll("canvas")], dst=[...c.querySelectorAll("canvas")];
+  dst.forEach((cv,i)=>{ const im=new Image(); try{ im.src=src[i].toDataURL("image/png"); }catch(e){} im.style.cssText=`width:${src[i].style.width||src[i].width+"px"};height:${src[i].style.height||src[i].height+"px"};display:block`; cv.replaceWith(im); });
+  c.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id")); return c; }); }
+function fbOpen(key,host,doc,sel,size){
+  const pages=fbFaces(doc,sel); if(!pages.length){ fbClose(key); return; }
+  const f=FB[key]={host,doc,pages,w:size.w,h:size.h,i:0,busy:false,view:FB[key]&&FB[key].view||"book"};
+  host.style.display="block";
+  host.innerHTML=`<div class="fb-bar noprint"><button class="btn ghost sm" data-fb="prev">&#9664; Previous</button><span class="fb-pg"></span><button class="btn ghost sm" data-fb="next">Next &#9654;</button><span style="flex:1"></span><span class="fb-tip">Click the right page to turn forward, the left page to go back · arrow keys work too</span><button class="btn ghost sm" data-fb="view">&#9783; Page view</button></div><div class="fb-stage"><div class="fb-book"><div class="fb-l fb-slot"></div><div class="fb-r fb-slot"></div><div class="fb-leaf"><div class="fb-front"></div><div class="fb-back"></div></div></div></div>`;
+  host.querySelector('[data-fb="prev"]').onclick=()=>fbGo(key,-1); host.querySelector('[data-fb="next"]').onclick=()=>fbGo(key,1);
+  host.querySelector('[data-fb="view"]').onclick=()=>{ f.view=f.view==="book"?"pages":"book"; fbLayout(key); };
+  host.querySelector(".fb-book").onclick=e=>{ const r=e.currentTarget.getBoundingClientRect(); fbGo(key,(e.clientX-r.left)>r.width/2?1:-1); };
+  if(!FB._keys){ FB._keys=true; document.addEventListener("keydown",e=>{ if(/input|textarea|select/i.test((e.target.tagName||""))) return; const k=Object.keys(FB).find(x=>x!=="_keys"&&FB[x]&&FB[x].host.offsetParent&&FB[x].view==="book"); if(!k) return; if(e.key==="ArrowRight"){ e.preventDefault(); fbGo(k,1); } if(e.key==="ArrowLeft"){ e.preventDefault(); fbGo(k,-1); } }); window.addEventListener("resize",()=>Object.keys(FB).forEach(x=>x!=="_keys"&&FB[x]&&fbLayout(x))); }
+  fbLayout(key);
+}
+function fbLayout(key){ const f=FB[key]; if(!f) return; const host=f.host, book=host.querySelector(".fb-book"), stage=host.querySelector(".fb-stage");
+  host.querySelector('[data-fb="view"]').innerHTML=f.view==="book"?"&#9783; Page view":"&#128214; Book view";
+  host.querySelector(".fb-tip").style.display=f.view==="book"?"":"none"; host.querySelector('[data-fb="prev"]').style.display=host.querySelector('[data-fb="next"]').style.display=f.view==="book"?"":"none";
+  if(f.view!=="book"){ stage.style.display="none"; f.doc.classList.remove("fb-hidden"); host.querySelector(".fb-pg").textContent=`${f.pages.length} pages`; return; }
+  stage.style.display=""; f.doc.classList.add("fb-hidden");
+  const aw=Math.max(300,stage.clientWidth||host.clientWidth-20), ah=Math.max(380,window.innerHeight-230);
+  const s2=Math.min(aw/(2*f.w),ah/f.h), s1=Math.min(aw/f.w,ah/f.h);
+  f.spread=s2*f.h>=470&&f.pages.length>1; const s=f.spread?s2:s1;
+  if(f.spread&&f.i>0&&f.i%2===0) f.i-=1;
+  book.style.width=(f.spread?2*f.w:f.w)+"px"; book.style.height=f.h+"px"; book.style.transform=`scale(${s})`;
+  stage.style.height=(f.h*s+24)+"px"; book.classList.toggle("single",!f.spread);
+  fbRender(key); }
+function fbSet(slot,pg){ slot.innerHTML=""; if(pg) slot.appendChild(pg.cloneNode(true)); slot.classList.toggle("empty",!pg); }
+function fbSpread(f,i){ if(!f.spread) return [null,f.pages[i]]; return i===0?[null,f.pages[0]]:[f.pages[i],f.pages[i+1]||null]; }
+function fbRender(key){ const f=FB[key], b=f.host.querySelector(".fb-book"); const [L,R]=fbSpread(f,f.i);
+  fbSet(b.querySelector(".fb-l"),L); fbSet(b.querySelector(".fb-r"),R); b.querySelector(".fb-leaf").style.display="none";
+  const n=f.pages.length, a=f.spread?(f.i===0?"1":`${f.i+1}${R?"–"+(f.i+2):""}`):String(f.i+1); f.host.querySelector(".fb-pg").textContent=`Page ${a} of ${n}`; }
+function fbGo(key,d){ const f=FB[key]; if(!f||f.busy||f.view!=="book") return; const n=f.pages.length;
+  const step=f.spread?(d>0?(f.i===0?1:2):(f.i===1?1:2)):1; const j=f.i+d*step; if(j<0||j>=n) return;
+  const b=f.host.querySelector(".fb-book"), leaf=b.querySelector(".fb-leaf"), fr=leaf.querySelector(".fb-front"), bk=leaf.querySelector(".fb-back");
+  const [L,R]=fbSpread(f,f.i), [L2,R2]=fbSpread(f,j); f.busy=true;
+  leaf.classList.remove("go","back"); leaf.style.display="block"; void leaf.offsetWidth;
+  if(d>0){ fbSet(fr,R); fbSet(bk,f.spread?L2:null); fbSet(b.querySelector(".fb-r"),R2); leaf.style.transform="rotateY(0deg)"; void leaf.offsetWidth; leaf.classList.add("go"); leaf.style.transform="rotateY(-180deg)"; }
+  else { fbSet(fr,R2); fbSet(bk,f.spread?L:null); if(f.spread) fbSet(b.querySelector(".fb-l"),L2); else fbSet(b.querySelector(".fb-r"),R); leaf.style.transform="rotateY(-180deg)"; void leaf.offsetWidth; leaf.classList.add("go"); leaf.style.transform="rotateY(0deg)"; }
+  setTimeout(()=>{ f.i=j; f.busy=false; leaf.classList.remove("go"); fbRender(key); },720); }
 
 /* ---------------- Wire up ---------------- */
 function init(){
