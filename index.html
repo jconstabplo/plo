@@ -1380,6 +1380,43 @@ td:has(>.rh-x){white-space:nowrap}
 #dcOver .kindl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#dcOver .kindl span{background:#f4f6fa;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px}
 #dcOver summary{cursor:pointer;font-weight:800;color:#0f2a5c;font-size:15px}
 @media print{ body.dco-print *{visibility:hidden} body.dco-print #dcOver, body.dco-print #dcOver *{visibility:visible} body.dco-print #dcOver{position:absolute;left:0;top:0;width:100%} body.dco-print #dcOver .noprint{display:none} }
+
+/* ===== update 24: Repeat accused headings stay at the top (the sort arrows had made them shift down) ===== */
+table.rp thead th, table.rp.tt thead th.tt-s{position:sticky}
+
+/* ===== update 24: brief: bigger map, three-table layout ===== */
+.dbmap.big{width:auto;max-width:1034px;padding:4px}
+.dbmap.big svg{height:620px!important;width:100%!important}
+.db3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
+.db3 table.dbt{font-size:11px;width:100%!important;table-layout:fixed}.db3 table.dbt td.l{white-space:normal;word-break:normal}
+h4.db4{margin:10px 0 4px;font-size:13px;color:#0F2A5C}
+
+/* ===== update 25: Chief PLO Weekly Brief watermark ===== */
+.dbpg{position:relative}
+.dbwmk{position:absolute;inset:0;pointer-events:none;z-index:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='360'%3E%3Ctext x='260' y='190' text-anchor='middle' transform='rotate(-30 260 180)' font-family='Arial' font-size='34' font-weight='700' fill='%230F2A5C' fill-opacity='0.06'%3EChief PLO Weekly Brief%3C/text%3E%3C/svg%3E") repeat;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.dbpg:not(.dbcover)>*:not(.dbwmk):not(.dbf){position:relative;z-index:1}
+
+/* ===== update 25: division PLO Weekly Brief cover, contents and new sections ===== */
+.wcover{position:relative;z-index:7;background:#fff;height:10.05in;display:flex;flex-direction:column;align-items:center;text-align:center;font-family:Arial,Helvetica,sans-serif;color:#0F2A5C;box-sizing:border-box;padding-top:.3in}
+.wcover .wcl{display:flex;gap:28px;align-items:center}.wcover .wcl img{height:120px;width:auto}
+.wcforce{margin-top:22px;font-size:14px;font-weight:800;letter-spacing:2px}
+.wcunit{margin-top:34px;font-size:30px;font-weight:900;text-transform:uppercase;letter-spacing:1px;color:#0F2A5C}
+.wctitle{font-size:40px;font-weight:900;color:#C8102E;letter-spacing:1px;margin-top:4px}
+.wcsub{font-size:13px;margin-top:10px;color:#333}
+.wcper{font-size:15px;font-weight:700;margin-top:18px;color:#8a1020}
+.wcmeta{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;width:100%;margin-top:auto;padding-top:16px;border-top:2px solid #c9a227;text-align:left;font-size:10.5px;color:#111;line-height:1.45}
+.wcmeta b{display:block;color:#0F2A5C;font-size:11px;text-transform:uppercase;margin-bottom:4px}
+.wcdate{margin-top:26px;font-size:11px;color:#333}.wcres{margin-top:6px;font-size:11px;font-weight:800;color:#C8102E}
+.wtoc{font-family:Arial,Helvetica,sans-serif}.wtr{display:flex;align-items:baseline;gap:6px;font-size:13px;padding:8px 0;border-bottom:1px solid #e3e7ef}.wtr i{flex:1;border-bottom:1px dotted #9aa5bb}.wtr b{min-width:26px;text-align:right}
+.wsh{font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:800;color:#0F2A5C;border-bottom:2px solid #0F2A5C;padding-bottom:4px;margin:0 0 8px}
+table.wkt td,table.wkt th{text-align:center}table.wkt td:first-child{text-align:left}
+.wmap{border:1px solid #dfe4ee;border-radius:6px;background:#f8fafd;margin-top:6px}.wmap svg{height:420px!important;width:100%!important}
+
+/* ===== update 26: parts printed inside the brief lose their own letterhead ===== */
+.paper .inbrief{display:none}
+.brief-mode .paper .inbrief{display:block}
+.brief-mode #p-disposals .rh,.brief-mode #p-disposals .addr,.brief-mode #p-disposals .cc,.brief-mode #p-bail .rh,.brief-mode #p-bail .addr,.brief-mode #p-bail .cc,.brief-mode #p-upcoming .rh,.brief-mode #p-upcoming .addr,.brief-mode #p-upcoming .cc{display:none!important}
+.wtr em{font-style:normal}
 </style>
 </head>
 <body>
@@ -1613,6 +1650,7 @@ td:has(>.rh-x){white-space:nowrap}
             <div><b>Notable convictions: categories</b><div class="hqcatbox" id="dbConvCats"></div></div>
             <div><b>Notable convictions: sentence bands</b><div class="hqcatbox" id="dbBands" style="grid-template-columns:1fr"></div></div>
             <div><b>Cases that did not end in a conviction</b><div class="hqcatbox" id="dbFailCats"></div><div class="fld" style="margin-top:6px"><label for="dbFailN">Main cases to list</label><select id="dbFailN"><option value="10">10</option><option value="15">15</option><option value="20">20</option><option value="30">30</option><option value="50">50</option></select></div></div>
+            <div><b>Bail offers: categories</b><div class="hint" style="font-size:12px">Offence categories listed on the Bail offers page.</div><div class="hqcatbox" id="dbBailCats"></div></div>
             <div><b>Map: show at each court</b><div class="hqcatbox" id="dbMapMet" style="grid-template-columns:1fr"></div><div class="fld" style="margin-top:6px"><label for="dbMapAll">Offences on the map</label><select id="dbMapAll"><option value="ser">Serious crime categories chosen</option><option value="all">All offences</option></select></div></div>
           </div>
         </details>
@@ -3006,8 +3044,8 @@ function weeklyHtml(c, P){
   for(const r of W){ const m=mainCat(r); const hit=LBL_CAT.find(l=>low(l)===low(m)); if(hit) catC[hit]++; else catOther++; }
   const res=countBy(W,"court",LBL_RES), dis=disposalsGroup(W), met=countBy(W,"method",LBL_MET), acc=countBy(W,"status",LBL_ACC), pres=countBy(W,"ioPres",LBL_PRES);
 
-  let h=header(c.unit,"Prosecution Liaison Officer's Weekly Court Appearances Report","for period "+fmt.long(c.from)+" to "+fmt.long(c.to));
-  h+=`<div class="rintro">The tables and charts below represents ${n} appearances for the above mentioned period from courts all over the island.${INTRO_TAIL}</div>`;
+  let h=wkCover(c,plos)+`<div class="pgbreak"></div><div class="wsec" data-t="Statistics for the period">`;
+  h+=`<div class="wsh">1. Statistics for the period</div><div class="rintro">The tables and charts below represents ${n} appearances for the above mentioned period from courts all over the island.${INTRO_TAIL}</div>`;
   h+=ctbl;
   h+=`<div class="bar">TABLES SHOWING STATISTICS FOR REPORTING PERIOD</div>`;
   h+=gridCM("MAIN OFFENCE(S) CATEGORY<br><span style='font-weight:400'>(accused maybe charged for other category offences(s) this table reflects the more serious one, see list of appearances for complete list of offence(s))</span>","c-cat",LBL_CAT,catC,4);
@@ -3019,12 +3057,13 @@ function weeklyHtml(c, P){
   const adjBlock=adjRows.length?gridCM(`ADJOURNMENT REASONS <span style="font-weight:400">(${adjRows.length} of ${n} appearances gave a reason)</span>`,"c-res",LBL_ADJ,countBy(adjRows,"adjReason",LBL_ADJ),4):"";
   h+=`<div class="two" style="gap:0;margin-top:0"><div style="flex:0 0 25%">${grid("METHOD OF DISPOSAL","c-met",LBL_MET.map(l=>[l,met[l]]),1)}</div><div>${gridCM("ACCUSED STATUS &amp; BAIL INFORMATION","c-acc",LBL_ACC,acc,7).replace(/style="width:[\d.]+%"/g,'style="width:20%"')}</div></div>`+adjBlock;
 
+  h+=`</div>`;
   // page 2
   const secs=uniqueOrder(c.Y,"ioSec"); ["CIB","Uniform","Indecom","IPROB"].forEach(s=>{ if(!secs.some(x=>low(x)===low(s))) secs.push(s); });
   let io=`<table class="r"><tr><th class="c-blue" style="background:#000">IO SECTION</th><th style="background:#000;color:#fff">PERIOD</th><th style="background:#000;color:#fff">OVERALL (YTD)</th></tr>`;
   let tp=0,ty=0; for(const s of secs){ const a=W.filter(r=>low(r.ioSec)===low(s)).length, b=c.Y.filter(r=>low(r.ioSec)===low(s)).length; tp+=a; ty+=b; io+=`<tr><td>${esc(s)}</td><td class="n">${a}</td><td class="n">${b}</td></tr>`; }
   io+=`<tr><td style="background:#000"></td><td class="n" style="background:#000;color:#fff;font-weight:700">${tp}</td><td class="n" style="background:#000;color:#fff;font-weight:700">${ty}</td></tr></table>`;
-  h+=`<div class="pgbreak"></div><div class="two" style="margin-top:6px"><div style="flex:1.3">${`<div class="sec c-blue">PLO &amp; INVESTIGATOR REPRESENTING IN COURT</div>`+grid("","c-blue",LBL_PRES.filter(l=>l!=="Investigator Present"||pres[l]).map(l=>[l,pres[l]]),2).replace('<div class="sec c-blue"></div>','')}</div><div>${io}</div></div>`;
+  h+=`<div class="pgbreak"></div><div class="wsec" data-t="Investigators, charts and the PLO's comments"><div class="wsh">2. Investigators, charts and the PLO's comments</div><div class="two" style="margin-top:6px"><div style="flex:1.3">${`<div class="sec c-blue">PLO &amp; INVESTIGATOR REPRESENTING IN COURT</div>`+grid("","c-blue",LBL_PRES.filter(l=>l!=="Investigator Present"||pres[l]).map(l=>[l,pres[l]]),2).replace('<div class="sec c-blue"></div>','')}</div><div>${io}</div></div>`;
   chartsCommon(c,P,"w",1);
   h+=`<div class="bar plain">CHARTS SHOWING APPEARANCES, DISPOSALS &amp; CONVICTIONS FOR REPORTING PERIOD</div><div class="charts3">${chartBox("waw","APPEARANCES FOR REPORTING PERIOD","g",238,120)}${chartBox("wdw","DISPOSALS FOR REPORTING PERIOD","o",238,120)}${chartBox("wcw","CONVICTIONS FOR REPORTING PERIOD","p",238,120)}</div>`;
   h+=`<div class="bar plain">CHARTS SHOWING APPEARANCES, DISPOSALS &amp; CONVICTIONS BY MONTH (${c.yr})</div><div class="charts3">${chartBox("wam","APPEARANCES BY MONTHS","g",238,120)}${chartBox("wdm","DISPOSALS BY MONTHS","o",238,120)}${chartBox("wcm","CONVICTIONS BY MONTHS","p",238,120)}</div>`;
@@ -3039,9 +3078,11 @@ function weeklyHtml(c, P){
   h+=`<div style="text-align:center;font-weight:700;font-size:10.5px;margin-top:14px">PROSECUTION LIAISON OFFICER'S OVERALL COMMENTS FOR THE PERIOD</div>
   <div style="text-align:center;color:#e00;font-style:italic;font-weight:700;font-size:7.5px;margin-bottom:3px">(Includes recommendations and commendation for members of staff, for appropriate recognition, training, rewards, acknowledgement of successes, low and high performances)</div>
   <textarea class="cmt noprint-hide" id="cmtBox" placeholder="Type the PLO's overall comments for the period here. They print in this box.">${esc(saved)}</textarea><div class="comments printonly" id="cmtPrint">${esc(saved)}</div>
-  ${signBlock(c,plos)}`;
+  ${signBlock(c,plos)}</div>`;
+  h+=`<div class="pgbreak"></div><div class="wsec" data-t="PLO submissions">`+wkSubs(c,P)+`</div>`;
+  h+=`<div class="pgbreak"></div><div class="wsec" data-t="Map: ${esc(c.unit)} area">`+wkMap(c)+`</div>`;
   // list of appearances
-  h+=`<div class="pgbreak"></div>`+appearList(c);
+  h+=`<div class="pgbreak"></div><div class="wsec" data-t="List of appearances"><div class="wsh">5. List of appearances</div>`+appearList(c)+`</div>`;
   return h;
 }
 /* Signatory: the division's PLOs, plus the Office of the Chief PLO (shown to administrators) */
@@ -3542,12 +3583,13 @@ function preset(p){ const t=todayDn(), d=dow(t); let f,e;
 
 /* ---------------- Choose which reports to save (zero-item reports start unticked) ---------------- */
 const REP_NAMES={weekly:"Weekly Court Appearances",disposals:"Weekly Court Disposals",bail:"Weekly Court Bail Offers",upcoming:"Upcoming Two-Week Appearances",analysis:"Court Performance & Intelligence",aged:"Aged Pending Matters"};
+const WK_CORE=["weekly","disposals","bail","upcoming"];
 function chooseReports(){
   const c=S.rep; if(!c) return;
   const n={weekly:c.W.length,disposals:c.D.length,bail:c.B.length,upcoming:c.U.length,analysis:S.anaCount||0,aged:S.agedCount||0}, unit={weekly:"appearances",disposals:"disposals",bail:"bail offers",upcoming:"appearances",analysis:"items across 6 tables",aged:"pending matters over 180 days"};
   $("mTitle").textContent="Which reports do you want to save?";
-  $("mBody").innerHTML=`<p style="font-size:13px;margin:0 0 8px;color:#3a4561">${esc(c.unit)} · ${esc(fmt.short(c.from))} – ${esc(fmt.short(c.to))}. Reports with nothing to show are left unticked.</p>`+
-    `<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">`+REPS.map(k=>`<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;${n[k]?"":"background:#fafafa;color:#888"}"><input type="checkbox" value="${k}" ${n[k]?"checked":""}><span style="flex:1"><b>${REP_NAMES[k]}</b><br><small>${n[k]} ${unit[k]}${n[k]?"":" · no items"}</small></span></label>`).join("")+`</div><div id="mHint" style="font-size:12px;color:#64708a">Chosen reports are saved together in one PDF.</div>`+(c.W.length+c.D.length+c.U.length>1500?`<div class="notice warn" style="margin-top:10px;font-size:12.5px"><b>This is a long period</b> (${(c.W.length+c.D.length+c.U.length).toLocaleString()} rows in the lists). Saving every list may take several minutes or make Chrome run out of memory. For a long period, use the <b>Charts only</b> tab and save just the charts you need.</div>`:"");
+  $("mBody").innerHTML=`<p style="font-size:13px;margin:0 0 8px;color:#3a4561">${esc(c.unit)} · ${esc(fmt.short(c.from))} – ${esc(fmt.short(c.to))}. The brief's four parts are ticked; a part with nothing to show still prints, saying so.</p>`+
+    `<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">`+REPS.map(k=>`${k==="weekly"?`<div style="font-weight:800;color:#0f2a5c;font-size:13px">${esc(c.unit)} PLO Weekly Brief (one report, one contents)</div>`:k==="analysis"?`<div style="font-weight:800;color:#0f2a5c;font-size:13px;margin-top:6px">Separate reports</div>`:""}<label style="display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;${n[k]||WK_CORE.includes(k)?"":"background:#fafafa;color:#888"}"><input type="checkbox" value="${k}" ${WK_CORE.includes(k)?"checked":""}><span style="flex:1"><b>${REP_NAMES[k]}</b><br><small>${n[k]} ${unit[k]}${n[k]?"":" · no items"}</small></span></label>`).join("")+`</div><div id="mHint" style="font-size:12px;color:#64708a">Chosen reports are saved together in one PDF.</div>`+(c.W.length+c.D.length+c.U.length>1500?`<div class="notice warn" style="margin-top:10px;font-size:12.5px"><b>This is a long period</b> (${(c.W.length+c.D.length+c.U.length).toLocaleString()} rows in the lists). Saving every list may take several minutes or make Chrome run out of memory. For a long period, use the <b>Charts only</b> tab and save just the charts you need.</div>`:"");
   $("mYes").textContent="Save PDF"; $("mNo").textContent="Cancel"; $("modal").style.display="flex";
   $("mNo").onclick=()=>{ $("modal").style.display="none"; $("mYes").textContent="Save anyway"; $("mNo").textContent="Go back"; };
   $("mYes").onclick=()=>{
@@ -3580,7 +3622,9 @@ function generate(){
   const P2=[]; $("p-analysis").innerHTML=analysisHtml(c,P2)+repFoot();
   renderAged(c);
   REPS.forEach(k=>captionsToHeaders($("p-"+k)));
+  try{ wkMapZoom($("p-weekly")); wkToc($("p-weekly")); wkParts(["weekly",...WK_PARTS.map(x=>x[0])]); $("paperwrap").classList.remove("brief-mode"); }catch(e){ console.warn("weekly brief",e); }
   REPS.forEach(k=>setWatermark($("p-"+k), k==="analysis"?"Restricted for Intelligence Use Only":`${c.unit} PLO Report`));
+  if($("p-weekly").querySelector(".wcover")) $("p-weekly").style.setProperty("--wm1","none"); /* no watermark on the cover */
   $("n-weekly").textContent=c.W.length; $("n-disposals").textContent=c.D.length; $("n-bail").textContent=c.B.length; $("n-upcoming").textContent=c.U.length; $("n-analysis").textContent=S.anaCount||0; $("n-aged").textContent=S.agedCount||0;
   $("periodNote").style.display="block";
   $("periodNote").innerHTML=`<b>${esc(unit)}</b>: ${c.W.length} appearances from ${fmt.mid(from)} to ${fmt.mid(to)}. Upcoming two weeks: ${fmt.mid(c.up1)} to ${fmt.mid(c.up2e)}.${dow(from)!==1||dow(to)!==5?" <i>(The old template expects Monday to Friday; any range works here.)</i>":""}`;
@@ -3688,12 +3732,13 @@ function doPrint(which){
   const prevTitle=document.title; let first=true; const pcx=$("p-charts"), pcxD=pcx?pcx.style.display:""; if(pcx) pcx.style.display="none";
   ALL.forEach(k=>{ const el=$("p-"+k); el.dataset.d=el.style.display; const on=sel.includes(k); el.style.display=on?"block":"none"; el.classList.toggle("pb",on&&!first); if(on) first=false; });
   const cb=$("cmtBox"); if(cb) $("cmtPrint").textContent=cb.value;
+  try{ wkParts(sel); }catch(e){ console.warn(e); }
   // the last page of each section is filled down to its footer, so it carries a full watermark
   sel.forEach(k=>{ const el=$("p-"+k); const big=el.querySelectorAll("tr").length>600; try{ if(!big) fitSegments(el); if(el.dataset.wmt) setWatermark(el,el.dataset.wmt); if(!big) wmFillLastPage(el); }catch(e){ console.warn(e); } });
   const short={weekly:"Weekly",disposals:"Disposals",bail:"Court Bail",upcoming:"Upcoming",analysis:"Performance",aged:"Aged Matters"};
   LOG("print",`${S.rep.unit}: ${sel.join(", ")}`);
-  document.title = sel.length===1 ? FILE_TITLES[sel[0]](S.rep) : sel.length>=4 ? FILE_TITLES.all(S.rep) : `${S.rep.unit} - PLO Reports (${sel.map(k=>short[k]).join(", ")}) for period ${fmt.ord(S.rep.from)} to ${fmt.ord(S.rep.to)}`;
-  setTimeout(()=>{ window.print(); document.title=prevTitle; if(pcx) pcx.style.display=pcxD; ALL.forEach(k=>{ const el=$("p-"+k); el.style.display=el.dataset.d; el.classList.remove("pb"); el.querySelectorAll(".wmfill").forEach(n=>n.remove()); [...el.children].forEach(n=>{ if(n.dataset.fitz){ n.style.zoom=""; delete n.dataset.fitz; } }); }); },60);
+  document.title = sel.includes("weekly")&&WK_PARTS.some(([k])=>sel.includes(k)) ? `${S.rep.unit} PLO Weekly Brief for period ${fmt.ord(S.rep.from)} to ${fmt.ord(S.rep.to)}` : sel.length===1 ? FILE_TITLES[sel[0]](S.rep) : sel.length>=4 ? FILE_TITLES.all(S.rep) : `${S.rep.unit} - PLO Reports (${sel.map(k=>short[k]).join(", ")}) for period ${fmt.ord(S.rep.from)} to ${fmt.ord(S.rep.to)}`;
+  setTimeout(()=>{ window.print(); document.title=prevTitle; if(pcx) pcx.style.display=pcxD; ALL.forEach(k=>{ const el=$("p-"+k); el.style.display=el.dataset.d; el.classList.remove("pb"); el.querySelectorAll(".wmfill").forEach(n=>n.remove()); [...el.children].forEach(n=>{ if(n.dataset.fitz){ n.style.zoom=""; delete n.dataset.fitz; } }); }); $("paperwrap").classList.remove("brief-mode"); },60);
 }
 
 
@@ -5520,7 +5565,7 @@ function dcMail(){ const G=dcGroups(); if(!G.length) return; LOG("export",`Date 
   G.forEach((L,j)=>{ const r0=L[0].r, to=[...new Set(L.map(o=>dcEmail(o.r)).filter(Boolean))].join(";"), u=dcUserFor(r0);
     const subject=`Court log entries needing correction (${L.length}) – ${fmt.dmy(todayDn())}`;
     const body=`Good day ${r0.entry||r0.plo||(u&&u.n)||""},\n\nThe Office of the Chief PLO found ${L.length} court log entr${L.length===1?"y":"ies"} with dates that need correcting:\n\n`+L.map((o,i)=>`${i+1}. ${o.r.accused||""} – ${o.r.courtIn||""} – entered ${fmt.dmy(o.r.dateN)}: ${o.kinds.map(k=>dcWhat(k,o.r)).join("; ")}`).join("\n")+`\n\nPlease sign in to the PLO Reports Portal, open Date checks and click Correct beside each entry (Microsoft Forms > Filled forms > Edit response). The correction notice is attached.\n\nThank you.\n\nOffice of the Chief Prosecution Liaison Officer\nc/o CIB HQ`;
-    const url=`https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(to)}&cc=${encodeURIComponent("plo.cibhq@jcf.gov.jm")}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const url=`https://outlook.cloud.microsoft/mail/deeplink/compose?to=${encodeURIComponent(to)}&cc=${encodeURIComponent("plo.cibhq@jcf.gov.jm")}&subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     setTimeout(()=>window.open(url,"_blank","noopener"),j*600); });
   toast(`Outlook opened ${G.length} email draft${G.length===1?"":"s"}. Attach the correction notice PDF and click Send.`); }
 /* red count on the menu, and a reminder for PLOs who have entries to fix */
@@ -5729,7 +5774,8 @@ function prepFill(nId,tId,onchg){ const n=$(nId), t=$(tId); if(!n||!t) return; c
 function prepSync(){ const p=prepGet(); [["dbPrepN","dbPrepT"],["hqPrepN","hqPrepT"]].forEach(([a,b])=>{ if($(a)) $(a).value=p.n; if($(b)) $(b).value=p.t; }); }
 function dbWeek(off){ const t=todayDn(), w=dow(t); let mon=t-((w+6)%7); if(off) mon-=7*off; return [mon,mon+4]; }
 function dbDefault(){ const w=dow(todayDn()); return dbWeek(w===5||w===6||w===0?0:1); }
-const DB_SECS=[["kp","Key points"],["fig","The week in figures"],["ser","Serious crimes before the courts"],["conv","Notable convictions"],["fail","Serious cases that did not end in a conviction"],["map","Map: disposals and convictions by court"]];
+const DB_SECS=[["kp","Key points"],["fig","The week in figures"],["ser","Serious crimes before the courts"],["conv","Notable convictions"],["fail","Serious cases that did not end in a conviction"],["map","Map: disposals and convictions by court"],["busy","Busiest courts"],["bail","Bail offers"],["pol","Police officers before the court"],["plo","PLO submissions"]];
+const DB_NEWSECS=["busy","bail","pol","plo"]; /* update 24 */
 const DB_MAPMET=[["disp","Disposals"],["conv","Convictions"],["app","Appearances"],["bail","Bail offered"],["rem","Remanded"],["bw","Bench warrants issued"]];
 const dbOpt=(k,def)=>hqList("plo.db"+k,def);
 function dbChecks(id,key,items,def,lab){ const cur=dbOpt(key,def), el=$(id); if(!el) return;
@@ -5742,12 +5788,14 @@ function dbSetup(){ if(DB.ui) return; DB.ui=true;
   $("dbTo2").value=lsGet("plo.dbTo",DB_TO_DEF); $("dbNote").value="";
   prepFill("dbPrepN","dbPrepT",dbBuild);
   const cats=HQ_ALLCATS().map(c=>[c,c]);
+  if(lsGet("plo.dbSecsV","")!=="2"){ const cur=lsGet("plo.dbSecs",""); if(cur){ try{ const a=JSON.parse(cur); DB_NEWSECS.forEach(k=>{ if(!a.includes(k)) a.push(k); }); lsSet("plo.dbSecs",JSON.stringify(a)); }catch(e){} } lsSet("plo.dbSecsV","2"); }
   dbChecks("dbSecs","Secs",DB_SECS,DB_SECS.map(x=>x[0]));
   dbChecks("dbSerCats","SerCats",cats,PRIORITY);
   dbChecks("dbConvCats","ConvCats",cats,PRIORITY);
   dbChecks("dbBands","Bands",SENT_BANDS.map(b=>[b,b]),SENT_BANDS.filter(b=>!/not stated|non-custodial|suspended/i.test(b)));
   dbChecks("dbFailCats","FailCats",cats,PRIORITY);
   dbChecks("dbMapMet","MapMet",DB_MAPMET,["disp","conv"]);
+  dbChecks("dbBailCats","BailCats",cats,PRIORITY);
   $("dbFailN").value=lsGet("plo.dbFailN","15"); $("dbFailN").onchange=()=>{ lsSet("plo.dbFailN",$("dbFailN").value); dbBuild(); };
   $("dbMapAll").value=lsGet("plo.dbMapAll","ser"); $("dbMapAll").onchange=()=>{ lsSet("plo.dbMapAll",$("dbMapAll").value); dbBuild(); };
   $("dbThis").onclick=()=>{ const [x,y]=dbWeek(0); $("dbFrom").value=fmt.iso(x); $("dbTo").value=fmt.iso(y); dbBuild(); };
@@ -5760,7 +5808,7 @@ function dbSetup(){ if(DB.ui) return; DB.ui=true;
 function dbData(){
   const from=isoToDn($("dbFrom").value), to=isoToDn($("dbTo").value); if(from==null||to==null||to<from) return null;
   const R=S.rows, P=R.filter(r=>r.dateN>=from&&r.dateN<=to), PP=R.filter(r=>r.dateN>=from-7&&r.dateN<=to-7);
-  return {from,to,P,PP,secs:dbOpt("Secs",DB_SECS.map(x=>x[0])),ser:dbOpt("SerCats",PRIORITY),cc:dbOpt("ConvCats",PRIORITY),bands:dbOpt("Bands",SENT_BANDS),fc:dbOpt("FailCats",PRIORITY),mm:dbOpt("MapMet",["disp","conv"]),failN:+lsGet("plo.dbFailN","15")||15,mapAll:lsGet("plo.dbMapAll","ser")==="all"};
+  return {from,to,P,PP,secs:dbOpt("Secs",DB_SECS.map(x=>x[0])),ser:dbOpt("SerCats",PRIORITY),cc:dbOpt("ConvCats",PRIORITY),bands:dbOpt("Bands",SENT_BANDS),fc:dbOpt("FailCats",PRIORITY),mm:dbOpt("MapMet",["disp","conv"]),bc:dbOpt("BailCats",PRIORITY),failN:+lsGet("plo.dbFailN","15")||15,mapAll:lsGet("plo.dbMapAll","ser")==="all"};
 }
 const DB_IS={app:r=>true,disp:r=>r.disposed,conv:r=>r.convicted,bail:r=>r.isBail,rem:r=>/remand/i.test(r.status||""),bw:r=>/bench warrant (issued|ordered)/i.test((r.court||"")+" "+(r.status||""))};
 function dbFig(rows){ return {ap:rows.length,nw:rows.filter(r=>r.newCase).length,ds:rows.filter(r=>r.disposed).length,cv:rows.filter(r=>r.convicted).length,bail:rows.filter(DB_IS.bail).length,rem:rows.filter(DB_IS.rem).length,bw:rows.filter(DB_IS.bw).length}; }
@@ -5787,12 +5835,18 @@ function dbMapSvg(rows,mm){
     const lx=(box[0]+box[2])/2, ly=(box[1]+box[3])/2; const ax=Math.max(box[0],Math.min(x,box[2])), ay=Math.max(box[1],Math.min(y,box[3]));
     return `<line x1="${x}" y1="${y}" x2="${ax}" y2="${ay}" stroke="#0F2A5C" stroke-width=".7"/><circle cx="${x}" cy="${y}" r="${rad.toFixed(1)}" fill="#C8102E" fill-opacity=".85" stroke="#fff" stroke-width="1.5"/><rect x="${box[0]}" y="${box[1]}" width="${w}" height="${h}" rx="3" fill="#fff" fill-opacity=".92" stroke="#9aa5bb" stroke-width=".6"/><text x="${lx}" y="${ly-2}" text-anchor="middle" font-size="9" font-weight="700" fill="#0F2A5C">${esc(lines[0])}</text><text x="${lx}" y="${ly+9}" text-anchor="middle" font-size="8.4" fill="#222">${esc(lines[1])}</text>`; }).join("");
   const svg=`<svg viewBox="0 0 ${g.W} ${g.H+46}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;font-family:Arial,Helvetica,sans-serif">
-   <g transform="translate(0,14)">${regs.map(r=>`<path d="${r.d}" fill="${mapColor(r.v,mx)}" stroke="#fff" stroke-width="1.2"/>`).join("")}
+   <g transform="translate(0,14)">${regs.map(r=>`<path data-reg="${r.id}" d="${r.d}" fill="${mapColor(r.v,mx)}" stroke="#fff" stroke-width="1.2"/>`).join("")}
    ${regs.map(r=>{ const [dx,dy]=nudge[r.id]||[0,0]; return `<text x="${r.cx+dx}" y="${r.cy+dy-2}" text-anchor="middle" font-size="10.5" font-weight="700" fill="${r.v/mx>.55?"#fff":"#0F2A5C"}">${esc(r.lb)}</text>`; }).join("")}
    ${pins}</g></svg>`;
   const ct=[...courts.values()].filter(c=>met.some(k=>c.v[k])).sort((a,b)=>b.v[m0]-a.v[m0]||a.n.localeCompare(b.n));
   return {svg,ct,met,m0,lab,mx};
 }
+/* update 25: what happened, in full: conviction and sentence, or the reason it ended without one, or the status and next date */
+function dbResFull(r,max){ const cut=(t,n)=>{ t=String(t||"").replace(/\s+/g," ").trim(); return t.length>n?t.slice(0,n-1)+"…":t; };
+  if(r.convicted){ const b=sentenceBand(r); return `<b style="color:#8a1020">Convicted</b>${r.disposal?" – "+esc(r.disposal):""}${b&&b!=="Not stated"?`<br>Sentence: <b>${esc(b)}</b>`:""}${r.dispDetails?`<br><small>${esc(cut(r.dispDetails,max))}</small>`:""}`; }
+  if(r.disposed) return `<b>${esc(r.disposal||"Disposed")}</b>${(r.reason||r.dispDetails)?`<br><small>Reason: ${esc(cut(r.reason||r.dispDetails,max))}</small>`:""}`;
+  const st=[r.court,r.status].filter(Boolean).map(x=>String(x).trim()).filter((x,i,a)=>a.indexOf(x)===i).join(" · ");
+  return `${esc(st||"Before the court")}${r.isBail&&r.bailInfo?`<br><small>Bail: ${esc(cut(r.bailInfo,90))}</small>`:""}${r.ncdN!=null?`<br><small>Next court date: ${fmt.dmy(r.ncdN)}</small>`:""}`; }
 function dbBuild(){
   const D=dbData(), out=$("dbDoc"); if(!D){ out.innerHTML=`<div class="empty">Choose a valid week.</div>`; fbClose("db"); return; }
   if(!S.rows.length){ out.innerHTML=`<div class="empty">Load the responses first (Data source).</div>`; fbClose("db"); return; }
@@ -5810,7 +5864,7 @@ function dbBuild(){
   if(on("fail")&&nonc.length) kp.push(`<b>${nf(nonc.length)}</b> serious ${s_(nonc.length,"matter was","matters were")} disposed without a conviction, mainly <i>${esc(gk[0])}</i> (${nf(grp[gk[0]])}).`);
   if(pol) kp.push(`<b>${nf(pol)}</b> police ${s_(pol,"officer","officers")} appeared before the court as accused this week.`);
   const note=$("dbNote").value.trim(), to=$("dbTo2").value.trim().split(/\r?\n/).filter(Boolean);
-  const head=`<div class="dbh"><img src="${lsGet("plo.logo","")||JCF_CREST}" alt=""><div><div class="dbt1">JAMAICA CONSTABULARY FORCE</div><div class="dbt2">Office of the Chief Prosecution Liaison Officer · c/o CIB HQ</div><div class="dbt3">PLO WEEKLY BRIEF</div></div><img src="${SEAL_HI}" alt=""></div>`;
+  const head=`<div class="dbh"><img src="${lsGet("plo.logo","")||JCF_CREST}" alt=""><div><div class="dbt1">JAMAICA CONSTABULARY FORCE</div><div class="dbt2">Office of the Chief Prosecution Liaison Officer · c/o CIB HQ</div><div class="dbt3">CHIEF PLO WEEKLY BRIEF</div></div><img src="${SEAL_HI}" alt=""></div>`;
   const rowsF=[["Court appearances","ap"],["New matters","nw"],["Disposals","ds"],["Convictions","cv"],["Bail offers","bail"],["Remanded in custody","rem"],["Bench warrants issued","bw"]];
   let sn=0; const num=t=>`${++sn}. ${t}`; const pages=[];
   const memo=`${head}<table class="dbm"><tr><td>To:</td><td>${to.map(esc).join("<br>")}</td></tr><tr><td>From:</td><td>${esc(prep.n)}, ${esc(prep.t)}</td></tr><tr><td>Date:</td><td>${esc(fmt.long(todayDn()))}</td></tr><tr><td>Subject:</td><td><b>Serious crimes before the courts and notable convictions, ${esc(per)}</b></td></tr></table>`;
@@ -5832,23 +5886,68 @@ function dbBuild(){
   if(on("map")){ const t=num("Map: disposals and convictions by court"), rows=D.mapAll?D.P:D.P.filter(r=>D.ser.includes(catOf(r))), M=dbMapSvg(rows,D.mm);
     const lm=M.met.filter(k=>k!=="app"), keep=lm.length?(r=>lm.some(k=>DB_IS[k](r))):(r=>true);
     const det=rows.filter(keep).sort((x,y)=>String(x.courtIn||"").localeCompare(String(y.courtIn||""))||x.dateN-y.dateN), MAXL=60, L=det.slice(0,MAXL);
-    const res=r=>r.convicted?`<b>Convicted</b>${sentenceBand(r)&&sentenceBand(r)!=="Not stated"?" – "+esc(sentenceBand(r)):""}${r.disposal&&!/guilty/i.test(r.disposal)?`<br><small>${esc(r.disposal)}</small>`:""}`:r.disposed?esc(r.disposal||"Disposed"):esc(r.status||r.court||"");
+    const res=r=>dbResFull(r,150);
     const thead=`<thead><tr><th>#</th><th class="l">Court</th><th class="l">Date</th><th class="l">Accused</th><th class="l">Offence(s)</th><th class="l">Category</th><th class="l">Result</th></tr></thead>`;
     const trow=(r,i)=>`<tr><td>${i}</td><td class="l">${esc(r.courtIn||"Not stated")}</td><td class="l nw">${fmt.dmy(r.dateN)}</td><td class="l">${esc(r.accused)}<br><small>${esc(r.unit)}</small></td><td class="l">${esc(String(r.offences||"").slice(0,90))}</td><td class="l">${esc(catOf(r))}</td><td class="l">${res(r)}</td></tr>`;
     const what=lm.length?lm.map(k=>M.lab[k].toLowerCase()).join(" or "):"appearances";
-    const FIRST=5, NEXT=17, ch=[L.slice(0,FIRST)]; for(let i=FIRST;i<L.length;i+=NEXT) ch.push(L.slice(i,i+NEXT));
-    ch.forEach((c,ci)=>{ const start=ci?FIRST+(ci-1)*NEXT:0;
-      pages.push({sec:ci?[]:[t],land:true,html:`<h3 class="dbtop">${t}${ci?" (continued)":""}</h3>${ci?"":`<p class="dbe">${esc(D.mapAll?"All offences":"Serious crime categories chosen")} · ${esc(per)} · circles sized by ${esc(M.lab[M.m0].toLowerCase())}; parishes shaded by ${esc(M.lab[M.m0].toLowerCase())}</p><div class="dbmap">${M.svg}</div>`}
-        ${c.length?`${ci?"":`<p class="dbe" style="margin:4px 0">The matters behind the map (${what}${det.length>L.length?`, first ${L.length} of ${det.length}`:`, ${det.length}`}), by court:</p>`}<table class="dbt dbl dbmt" data-grp="dbmap">${thead}<tbody>${c.map((r,i)=>trow(r,start+i+1)).join("")}</tbody></table>`:(ci?"":`<p class="dbe">Nothing to show on the map for these choices.</p>`)}`}); }); }
+    pages.push({sec:[t],land:true,html:`<h3 class="dbtop">${t}</h3><p class="dbe">${esc(D.mapAll?"All offences":"Serious crime categories chosen")} · ${esc(per)} · circles sized by ${esc(M.lab[M.m0].toLowerCase())}; parishes shaded by ${esc(M.lab[M.m0].toLowerCase())}${L.length?" · the matters behind the map follow on the next page":""}</p><div class="dbmap big">${M.svg}</div>${L.length?"":`<p class="dbe">Nothing to show on the map for these choices.</p>`}`});
+    const NEXT=17; for(let i=0;i<L.length;i+=NEXT){ const c=L.slice(i,i+NEXT);
+      pages.push({sec:[],land:true,html:`<h3 class="dbtop">${t}: the matters behind the map${i?" (continued)":""}</h3>${i?"":`<p class="dbe" style="margin:4px 0">${esc(what[0].toUpperCase()+what.slice(1))}${det.length>L.length?`, first ${L.length} of ${det.length}`:`, ${det.length}`}, by court:</p>`}<table class="dbt dbl dbmt" data-grp="dbmap">${thead}<tbody>${c.map((r,k)=>trow(r,i+k+1)).join("")}</tbody></table>`}); } }
+  const dbRes=r=>dbResFull(r,170);
+  const xtra={};
+  /* busiest courts (all offences) */
+  if(on("busy")){ const t=num("Busiest courts"), C=new Map(); for(const r of D.P){ const k=(r.courtIn||"Court not stated").trim(); let o=C.get(k); if(!o){ o={n:k,ap:0,ds:0,cv:0}; C.set(k,o); } o.ap++; if(r.disposed) o.ds++; if(r.convicted) o.cv++; }
+    const A=[...C.values()], top=(k,n)=>A.filter(o=>o[k]).sort((a,b)=>b[k]-a[k]||a.n.localeCompare(b.n)).slice(0,n);
+    const tb=(ttl,k,lab)=>{ const L=top(k,10); return `<div><h4 class="db4">${ttl}</h4>${L.length?`<table class="dbt"><colgroup><col style="width:24px"><col><col style="width:58px"></colgroup><thead><tr><th>#</th><th class="l">Court</th><th>No.</th></tr></thead><tbody>${L.map((o,i)=>`<tr><td>${i+1}</td><td class="l">${esc(o.n)}</td><td><b>${nf(o[k])}</b></td></tr>`).join("")}</tbody></table>`:`<p class="dbe">None this week.</p>`}</div>`; };
+    const ta=top("ap",1)[0]; xtra.busy=ta;
+    pages.push({sec:[t],html:`<h3 class="dbtop">${t}</h3><p class="dbe">All offences · ${esc(per)} · the ten courts with the most of each</p><div class="db3">${tb("Appearances","ap","Appearances")}${tb("Disposals","ds","Disposals")}${tb("Convictions","cv","Convictions")}</div>`}); }
+  /* bail offers (categories chosen in the options) */
+  if(on("bail")){ const t=num("Bail offers"), B=D.P.filter(r=>r.isBail&&D.bc.includes(catOf(r))).sort((a,b)=>D.bc.indexOf(catOf(a))-D.bc.indexOf(catOf(b))||a.dateN-b.dateN);
+    const bc={}; B.forEach(r=>{ const c=catOf(r); bc[c]=(bc[c]||0)+1; }); const bk=Object.keys(bc).sort((a,b)=>bc[b]-bc[a]); xtra.bail=B.length;
+    const PER=12, ch=[]; for(let i=0;i<Math.max(1,B.length);i+=PER) ch.push(B.slice(i,i+PER));
+    ch.forEach((c,ci)=>pages.push({sec:ci?[]:[t],html:`<h3 class="dbtop">${t}${ci?" (continued)":""}</h3>${ci?"":`<p class="dbe">Categories: ${esc(D.bc.join(", ")||"none")} · ${esc(per)}</p>`+(B.length?`<table class="dbt dbs"><thead><tr><th class="l">Category</th><th>Bail offers</th></tr></thead><tbody>${bk.map(k=>`<tr><td class="l">${esc(k)}</td><td>${nf(bc[k])}</td></tr>`).join("")}<tr class="tot"><td class="l">Total</td><td>${nf(B.length)}</td></tr></tbody></table>`:`<p class="dbe">No bail offers in the chosen categories this week.</p>`)}
+      ${c.length?`<table class="dbt dbl" data-grp="dbbail" style="margin-top:8px"><thead><tr><th>#</th><th class="l">Date</th><th class="l">Accused</th><th class="l">Offence(s)</th><th class="l">Court</th><th class="l">Bail details</th><th class="l">Report to</th><th class="l">Next court date</th></tr></thead><tbody>${c.map((r,i)=>`<tr><td>${ci*PER+i+1}</td><td class="l nw">${fmt.dmy(r.dateN)}</td><td class="l">${esc(r.accused)}<br><small>${esc(r.unit)}</small></td><td class="l">${esc(String(r.offences||"").slice(0,90))}<br><small>${esc(catOf(r))}</small></td><td class="l">${esc(r.courtIn)}</td><td class="l">${esc(String(r.bailInfo||"").slice(0,140))}</td><td class="l">${esc(r.station||"")}</td><td class="l nw">${r.ncdN!=null?fmt.dmy(r.ncdN):"Not stated"}</td></tr>`).join("")}</tbody></table>`:""}`})); }
+  /* police officers before the court: every officer, every offence, not filtered */
+  if(on("pol")){ const t=num("Police officers before the court"), PR=D.P.filter(r=>/police/i.test(r.calling||"")), O=new Map();
+    for(const r of PR){ const k=low(String(r.accused||"").replace(/\s+/g," ").trim())||"(name not stated)"; let o=O.get(k); if(!o){ o={rows:[],units:new Set()}; O.set(k,o); } o.rows.push(r); if(r.unit) o.units.add(r.unit); }
+    const OL=[...O.values()].map(o=>{ o.rows.sort((a,b)=>a.dateN-b.dateN); o.last=o.rows[o.rows.length-1]; o.cv=o.rows.some(r=>r.convicted); o.ds=o.rows.some(r=>r.disposed); return o; }).sort((a,b)=>(b.cv-a.cv)||(b.ds-a.ds)||String(a.last.accused).localeCompare(String(b.last.accused)));
+    const y0=isoToDn(yearOf(D.to)+"-01-01"), YR=S.rows.filter(r=>r.dateN>=y0&&r.dateN<=D.to&&/police/i.test(r.calling||""));
+    const uq=(rows,f)=>{ const set=new Set(); rows.forEach(r=>{ if(!f||f(r)) set.add(low(String(r.accused||"").replace(/\s+/g," ").trim())||"?"); }); return set.size; };
+    const acq=r=>r.disposed&&!r.convicted;
+    const FR=[["Police officers before the court",null],["Matters disposed",r=>r.disposed],["Convicted",r=>r.convicted],["Disposed without a conviction (acquitted, dismissed, withdrawn, etc.)",acq],["Remanded in custody",r=>DB_IS.rem(r)],["Offered bail",r=>r.isBail]];
+    const fig={off:OL.length};
+    const PER=14, ch=[]; for(let i=0;i<Math.max(1,OL.length);i+=PER) ch.push(OL.slice(i,i+PER));
+    ch.forEach((c,ci)=>pages.push({sec:ci?[]:[t],html:`<h3 class="dbtop">${t}${ci?" (continued)":""}</h3>${ci?"":`<p class="dbe">Every police officer recorded as an accused, all offences, island-wide (not filtered). Each officer is counted once.</p><table class="dbt" style="width:78%"><thead><tr><th class="l">Number of police officers</th><th>This week<br><small>${esc(per)}</small></th><th>Year to date<br><small>1 Jan to ${esc(fmt.mid(D.to))}</small></th></tr></thead><tbody>${FR.map(([l,f])=>`<tr><td class="l">${l}</td><td><b>${nf(uq(PR,f))}</b></td><td><b>${nf(uq(YR,f))}</b></td></tr>`).join("")}</tbody></table>`}
+      ${c.length&&OL.length?`<table class="dbt dbl" data-grp="dbpol" style="margin-top:8px"><thead><tr><th>#</th><th class="l">Officer (as recorded)</th><th class="l">Offence(s)</th><th class="l">Court</th><th>Appear&shy;ances</th><th class="l" style="width:34%">What happened this week</th></tr></thead><tbody>${c.map((o,i)=>{ const r=o.last; return `<tr><td>${ci*PER+i+1}</td><td class="l">${esc(r.accused||"Name not stated")}<br><small>${esc([...o.units].join(", "))}</small></td><td class="l">${esc(String(r.offences||"").slice(0,100))}</td><td class="l">${esc(r.courtIn)}</td><td>${o.rows.length}</td><td class="l">${dbRes(r)}</td></tr>`; }).join("")}</tbody></table>`:(ci?"":`<p class="dbe">No police officers appeared before the court as accused this week.</p>`)}`})); }
+  /* PLO submissions: when the week's entries were made (not filtered) */
+  if(on("plo")){ const t=num("PLO submissions"), sd=r=>Math.floor(r.tsN-25569), W=S.rows.filter(r=>r.tsN&&sd(r)>=D.from&&sd(r)<=D.to+2);
+    const days=[0,0,0,0,0,0,0], bands=[["Before 8 am",0,8],["8–10 am",8,10],["10 am–12 pm",10,12],["12–2 pm",12,14],["2–4 pm",14,16],["4–6 pm",16,18],["6–8 pm",18,20],["After 8 pm",20,24]], bc=bands.map(()=>0);
+    let late=0, wkn=0; const P=new Map(), WP=new Set();
+    for(const r of W){ const d=sd(r), w=(dow(d)+6)%7; days[w]++; const h=Math.floor(((r.tsN%1)+1)%1*24); const bi=bands.findIndex(b=>h>=b[1]&&h<b[2]); if(bi>=0) bc[bi]++; const lt=r.dateN!=null&&d-r.dateN>1; if(lt) late++; if(w>=5){ wkn++; WP.add(String(r.entry||r.plo||"").trim()); }
+      const k=String(r.entry||r.plo||"Not stated").trim(); let o=P.get(k); if(!o){ o={n:k,d:r.ploDiv||r.unit||"",c:0,l:0,w:0}; P.set(k,o); } o.c++; if(lt) o.l++; if(w>=5) o.w++; }
+    const PL=[...P.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)), top=PL.slice(0,12); xtra.plo={n:W.length,late,plos:PL.length,wkn,wp:WP.size};
+    DB.ploCh={days,bl:bands.map(b=>b[0]),bc};
+    pages.push({sec:[t],html:`<h3 class="dbtop">${t}</h3><p class="dbe">Entries submitted by PLOs from ${esc(fmt.mid(D.from))} to ${esc(fmt.mid(D.to+2))}, all divisions (not filtered)</p><table class="dbt dbs"><tbody><tr><td class="l">Entries submitted</td><td><b>${nf(W.length)}</b></td><td class="l">PLOs submitting</td><td><b>${nf(PL.length)}</b></td></tr><tr><td class="l">Submitted more than a day after court</td><td><b>${nf(late)}</b></td><td class="l">On time</td><td><b>${W.length?Math.round((W.length-late)/W.length*100):0}%</b></td></tr><tr><td class="l">Entries made on the weekend (Sat–Sun)</td><td><b>${nf(wkn)}</b></td><td class="l">PLOs who worked the weekend</td><td><b>${nf(WP.size)}</b></td></tr></tbody></table>
+      <div class="dbc"><canvas id="dbPloDay" width="680" height="190" style="width:680px;height:190px"></canvas></div><div class="dbc"><canvas id="dbPloHour" width="680" height="190" style="width:680px;height:190px"></canvas></div>
+      ${top.length?`<h4 class="db4">Most entries this week</h4><table class="dbt dbl"><thead><tr><th>#</th><th class="l">PLO</th><th class="l">Division</th><th>Entries</th><th>Late</th><th>Weekend</th></tr></thead><tbody>${top.map((o,i)=>`<tr><td>${i+1}</td><td class="l">${esc(o.n)}</td><td class="l">${esc(o.d)}</td><td><b>${nf(o.c)}</b></td><td>${o.l?nf(o.l):""}</td><td>${o.w?nf(o.w):""}</td></tr>`).join("")}</tbody></table>`:""}`}); }
+  if(xtra.busy) kp.push(`The busiest court was <b>${esc(xtra.busy.n)}</b> with <b>${nf(xtra.busy.ap)}</b> ${s_(xtra.busy.ap,"appearance","appearances")}.`);
+  if(xtra.bail!=null) kp.push(`<b>${nf(xtra.bail)}</b> bail ${s_(xtra.bail,"offer was","offers were")} recorded in the chosen categories.`);
+  if(xtra.plo&&xtra.plo.n) kp.push(`<b>${nf(xtra.plo.plos)}</b> PLOs submitted <b>${nf(xtra.plo.n)}</b> entries; <b>${Math.round((xtra.plo.n-xtra.plo.late)/xtra.plo.n*100)}%</b> were on time${xtra.plo.wkn?`, and <b>${nf(xtra.plo.wp)}</b> ${s_(xtra.plo.wp,"PLO","PLOs")} made <b>${nf(xtra.plo.wkn)}</b> ${s_(xtra.plo.wkn,"entry","entries")} on the weekend`:""}.`);
+  if(on("kp")&&pages[0]){ pages[0].html=pages[0].html.replace(/<ul class="dbk">[\s\S]*?<\/ul>/,`<ul class="dbk">${kp.map(x=>`<li>${x}</li>`).join("")}</ul>`); }
   pages[pages.length-1].html+=`<div class="dbsig"><div class="ln"></div>${esc(prep.n)}<br>${esc(prep.t)}<br>Office of the Chief PLO, c/o CIB HQ</div>`;
   const N=pages.length+2; const toc=[]; pages.forEach((p,i)=>p.sec.forEach(t=>toc.push([t,i+3])));
-  const foot=n=>`<div class="dbf"><span>RESTRICTED – JCF OFFICIAL USE ONLY · Source: PLOs' Daily Court Appearance Submissions · ${esc(per)}</span><span>page ${n} of ${N}</span></div>`;
-  const cover=`<section class="dbpg dbcover"><img class="dbcs" src="${SEAL_HI}" alt="PLO seal"><div class="dbct">PLO WEEKLY BRIEF</div><div class="dbcsub">Serious crimes before the courts<br>and notable convictions</div><div class="dbcper">${esc(fmt.long(D.from))}<br>to ${esc(fmt.long(D.to))}</div>
+  const foot=n=>`<div class="dbf"><span>RESTRICTED – JCF OFFICIAL USE ONLY · Chief PLO Weekly Brief · Source: PLO submissions · ${esc(per)}</span><span>page ${n} of ${N}</span></div>`;
+  const cover=`<section class="dbpg dbcover"><img class="dbcs" src="${SEAL_HI}" alt="PLO seal"><div class="dbct">CHIEF PLO<br>WEEKLY BRIEF</div><div class="dbcsub">Serious crimes before the courts<br>and notable convictions</div><div class="dbcper">${esc(fmt.long(D.from))}<br>to ${esc(fmt.long(D.to))}</div>
     <div class="dbcmeta"><div><b>Prepared for</b>${to.map(esc).join("<br>")}</div><div><b>Prepared by</b>${esc(prep.n)}<br>${esc(prep.t)}<br>Office of the Chief PLO, c/o CIB HQ</div></div>
     <div class="dbcdate">${esc(fmt.head(todayDn()))}</div><div class="dbcres">RESTRICTED – JCF OFFICIAL USE ONLY</div></section>`;
-  const contents=`<section class="dbpg">${head}<h3 class="dbtop">Contents</h3><table class="dbtoc">${toc.map(([t,n])=>`<tr><td>${esc(t)}</td><td class="dots"></td><td>${n}</td></tr>`).join("")}</table>${foot(2)}</section>`;
-  out.innerHTML=cover+contents+pages.map((p,i)=>`<section class="dbpg${p.land?" land":""}">${p.html}${foot(i+3)}</section>`).join("");
+  const WMK=`<div class="dbwmk" aria-hidden="true"></div>`;
+  const contents=`<section class="dbpg">${WMK}${head}<h3 class="dbtop">Contents</h3><table class="dbtoc">${toc.map(([t,n])=>`<tr><td>${esc(t)}</td><td class="dots"></td><td>${n}</td></tr>`).join("")}</table>${foot(2)}</section>`;
+  out.innerHTML=cover+contents+pages.map((p,i)=>`<section class="dbpg${p.land?" land":""}">${WMK}${p.html}${foot(i+3)}</section>`).join("");
   DB.txt={per,kp:kp.map(x=>x.replace(/<[^>]+>/g,"")),note};
+  if(DB.ploCh&&$("dbPloDay")&&typeof Chart!=="undefined"){ if(window.ChartDataLabels) Chart.register(window.ChartDataLabels); (DB.xc||[]).forEach(c=>{ try{ c.destroy(); }catch(e){} }); DB.xc=[];
+    const mk=(id,labels,data,title,col)=>DB.xc.push(new Chart($(id),{type:"bar",data:{labels,datasets:[{data,backgroundColor:col,borderRadius:3,maxBarThickness:46}]},options:{responsive:false,animation:false,devicePixelRatio:3,layout:{padding:{top:18}},plugins:{legend:{display:false},title:{display:true,text:title,font:{size:13,weight:"bold"},color:"#0F2A5C"},datalabels:{anchor:"end",align:"end",offset:0,font:{size:11,weight:"bold"},color:"#111",formatter:v=>v?Number(v).toLocaleString():""}},scales:{y:{beginAtZero:true,grace:"12%",grid:{color:"#e8ebf1"},ticks:{precision:0,font:{size:10}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}}));
+    mk("dbPloDay",["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],DB.ploCh.days,"Entries by day of the week","#1E4BD2");
+    mk("dbPloHour",DB.ploCh.bl,DB.ploCh.bc,"Entries by time of day","#0F8A6A"); DB.ploCh=null; }
   if(ser.length&&$("dbChart")&&typeof Chart!=="undefined"){ if(window.ChartDataLabels) Chart.register(window.ChartDataLabels); if(DB.chart) try{ DB.chart.destroy(); }catch(e){}
     DB.chart=new Chart($("dbChart"),{type:"bar",data:{labels:ser.map(x=>x.c),datasets:[{label:"Appearances",data:ser.map(x=>x.ap),backgroundColor:"#1E4BD2",borderRadius:3,maxBarThickness:22}]},
       options:{indexAxis:"y",responsive:false,animation:false,devicePixelRatio:3,layout:{padding:{right:30}},plugins:{legend:{display:false},title:{display:true,text:"Appearances by serious crime category",font:{size:13,weight:"bold"},color:"#0F2A5C"},datalabels:{anchor:"end",align:"end",font:{size:11,weight:"bold"},color:"#111",formatter:v=>v?Number(v).toLocaleString():""}},
@@ -5860,8 +5959,8 @@ function dbPrint(){ const d=$("dbDoc"); if(!d.querySelector(".dbpg")) return; co
   const back=()=>{ document.body.classList.remove("db-print"); home.insertBefore(d,nx); window.removeEventListener("afterprint",back); };
   window.addEventListener("afterprint",back); setTimeout(()=>{ window.print(); setTimeout(()=>{ if(d.parentNode===document.body) back(); },800); },120); }
 function dbMail(){ const t=DB.txt; if(!t) return; const p=prepGet();
-  const body=`Good day Sir,\n\nPlease see attached the PLO Weekly Brief for ${t.per}.\n\nKey points:\n${t.kp.map(x=>"• "+x).join("\n")}${t.note?"\n\nComments: "+t.note:""}\n\nRegards,\n${p.n}\n${p.t}\nOffice of the Chief PLO, c/o CIB HQ`;
-  const u="https://outlook.office.com/mail/deeplink/compose?subject="+encodeURIComponent("PLO Weekly Brief – "+t.per)+"&body="+encodeURIComponent(body);
+  const body=`Good day Sir,\n\nPlease see attached the Chief PLO Weekly Brief for ${t.per}.\n\nKey points:\n${t.kp.map(x=>"• "+x).join("\n")}${t.note?"\n\nComments: "+t.note:""}\n\nRegards,\n${p.n}\n${p.t}\nOffice of the Chief PLO, c/o CIB HQ`;
+  const u="https://outlook.cloud.microsoft/mail/deeplink/compose?subject="+encodeURIComponent("Chief PLO Weekly Brief – "+t.per)+"&body="+encodeURIComponent(body);
   window.open(u,"_blank","noopener"); toast("Save the brief as PDF and attach it to the email."); }
 
 /* ===================== Page-flip book viewer (Directors' brief and High Command report) ===================== */
@@ -6070,6 +6169,59 @@ function statusShow(){
   side.title=el.title; $("dot").className="dot "+(n||P?"ok":"");
 }
 { const _pcl=pcLoadFile; pcLoadFile=async function(f){ const r=await _pcl.apply(this,arguments); try{ statusShow(); }catch(e){} return r; }; }
+
+
+/* ===== update 25: division report as "<Division> PLO Weekly Brief": cover, contents, PLO submissions, map of the area ===== */
+const WK_CC=["Divisional Detective Inspector","cc: Area Crime Office","Divisional Crime Officer","Divisional Managers","Divisional Formation/ Section","Station Managers"];
+function wkCover(c,plos){ const R=signRole(S.signer||"",c.unit);
+  const toc=["Statistics for the period","Investigators, charts and the PLO's comments","PLO submissions",`Map: ${c.unit} area`,"List of appearances"].concat(WK_PARTS.map(x=>x[1]));
+  return `<div class="wcover"><div class="wcl"><img src="${lsGet("plo.logo","")||JCF_CREST}" alt=""><img src="${SEAL_HI}" alt=""></div>
+    <div class="wcforce">JAMAICA CONSTABULARY FORCE</div><div class="wcunit">${esc(c.unit)}</div><div class="wctitle">PLO WEEKLY BRIEF</div>
+    <div class="wcsub">Prosecution Liaison Officer's Weekly Court Appearances Report</div><div class="wcper">${esc(fmt.long(c.from))}<br>to ${esc(fmt.long(c.to))}</div>
+    <div class="wcmeta"><div><b>Prepared for</b>${WK_CC.map(esc).join("<br>")}</div><div><b>Prepared by</b><span class="signName">${esc(S.signer||"")}</span><br><span class="signTitle">${esc(R.t)}</span><br><span class="signUnit">${esc(R.u)}</span></div>
+      <div><b>PLOs contributing</b>${(plos||[]).filter(Boolean).map(esc).join("<br>")||"None this period"}</div></div>
+    <div class="wcdate">${esc(fmt.head(todayDn()))}</div><div class="wcres">RESTRICTED – JCF OFFICIAL USE ONLY</div></div>
+    <div class="pgbreak"></div><div class="wtoc"><div class="wsh">Contents</div>${toc.map((t,i)=>`<div class="wtr"${i>4?` data-k="${WK_PARTS[i-5][0]}"`:""}><span><em>${i+1}</em>. ${esc(t)}</span><i></i><b data-tp="${i}">–</b></div>`).join("")}
+    <p style="margin-top:14px;font-size:10px;color:#333">The number of appearances is the number of times accused were brought before the court. It does not necessarily represent a case; registries should do their own analysis from the PLOs' submissions.</p></div>`; }
+function wkSubs(c,P){ const sd=r=>Math.floor(r.tsN-25569), inU=unitMatcher(c.unit), W=S.rows.filter(r=>inU(r)&&r.tsN&&sd(r)>=c.from&&sd(r)<=c.to+2);
+  const days=[0,0,0,0,0,0,0], bl=["Before 8 am","8–10 am","10 am–12 pm","12–2 pm","2–4 pm","4–6 pm","6–8 pm","After 8 pm"], bh=[0,8,10,12,14,16,18,20,24], bc=bl.map(()=>0);
+  let late=0, wkn=0; const WP=new Set(), PL=new Map();
+  for(const r of W){ const d=sd(r), w=(dow(d)+6)%7; days[w]++; const h=Math.floor(((r.tsN%1)+1)%1*24); const bi=bh.findIndex((x,i)=>i<8&&h>=x&&h<bh[i+1]); if(bi>=0) bc[bi]++;
+    const lt=r.dateN!=null&&d-r.dateN>1; if(lt) late++; const k=String(r.plo||r.entry||"Not stated").trim(); if(w>=5){ wkn++; WP.add(k); }
+    let o=PL.get(k); if(!o){ o={n:k,c:0,l:0,w:0}; PL.set(k,o); } o.c++; if(lt) o.l++; if(w>=5) o.w++; }
+  P.push({id:"wsd",type:"bar",labels:["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],data:days,color:"#1E4BD2"});
+  P.push({id:"wst",type:"bar",labels:bl,data:bc,color:"#0F8A6A"});
+  const L=[...PL.values()].sort((a,b)=>b.c-a.c||a.n.localeCompare(b.n)), pc=W.length?Math.round((W.length-late)/W.length*100):0;
+  return `<div class="wsh">3. PLO submissions</div><div class="rintro">Entries for ${esc(c.unit)} submitted from ${esc(fmt.mid(c.from))} to ${esc(fmt.mid(c.to+2))}, by the day and time they were made.</div>
+   <table class="r wkt"><tr><th class="c-blue">Entries submitted</th><th class="c-blue">PLOs submitting</th><th class="c-blue">On time</th><th class="c-blue">More than a day late</th><th class="c-blue">Weekend entries</th><th class="c-blue">PLOs who worked the weekend</th></tr>
+   <tr><td class="n">${W.length}</td><td class="n">${L.length}</td><td class="n">${pc}%</td><td class="n">${late}</td><td class="n">${wkn}</td><td class="n">${WP.size}</td></tr></table>
+   <div class="two" style="gap:6px;margin-top:8px"><div>${chartBox("wsd","ENTRIES BY DAY OF THE WEEK","w",360,150)}</div><div>${chartBox("wst","ENTRIES BY TIME OF DAY","w",360,150)}</div></div>
+   ${L.length?`<table class="r wkt" style="margin-top:8px"><tr><th class="c-gr" style="text-align:left">PLO</th><th class="c-gr">Entries</th><th class="c-gr">Late</th><th class="c-gr">Weekend</th></tr>${L.map(o=>`<tr><td>${esc(o.n)}</td><td class="n">${o.c}</td><td class="n">${o.l||""}</td><td class="n">${o.w||""}</td></tr>`).join("")}</table>`:`<div class="nodata">No entries were submitted in this period.</div>`}`; }
+function wkMap(c){ const M=dbMapSvg(c.W,["app","disp","conv"]), reg=mapDivReg(c.unit), id=reg!==255&&MAP_REG[reg]?MAP_REG[reg][0]:"";
+  return `<div class="wsh">4. Map: ${esc(c.unit)} area</div><div class="rintro">Appearances, disposals and convictions at each court for ${esc(c.unit)}, ${esc(fmt.mid(c.from))} to ${esc(fmt.mid(c.to))}. Circles are sized by appearances.</div>
+   <div class="wmap" data-reg="${esc(id)}">${M.svg}</div>
+   ${M.ct.length?`<table class="r wkt" style="margin-top:8px"><tr><th class="c-or" style="text-align:left">Court</th><th class="c-or">Appearances</th><th class="c-or">Disposals</th><th class="c-or">Convictions</th></tr>${M.ct.map(o=>`<tr><td>${esc(o.n)}</td><td class="n">${o.v.app}</td><td class="n">${o.v.disp||""}</td><td class="n">${o.v.conv||""}</td></tr>`).join("")}</table>`:`<div class="nodata">No appearances in this period.</div>`}`; }
+function wkMapZoom(root){ const box=root&&root.querySelector(".wmap"); if(!box) return; const svg=box.querySelector("svg"); if(!svg) return;
+  const id=box.dataset.reg, els=[...(id?svg.querySelectorAll(`path[data-reg="${id}"]`):[]),...svg.querySelectorAll("circle"),...svg.querySelectorAll("rect")]; if(!els.length) return;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9; for(const e of els){ try{ const b=e.getBBox(); x0=Math.min(x0,b.x); y0=Math.min(y0,b.y+14); x1=Math.max(x1,b.x+b.width); y1=Math.max(y1,b.y+b.height+14); }catch(e){} }
+  if(!(x1>x0)) return; let w=x1-x0+60, h=y1-y0+50; const cx=(x0+x1)/2, cy=(y0+y1)/2; w=Math.max(w,380,h*1.9); h=Math.max(h,w/1.9);
+  svg.setAttribute("viewBox",`${(cx-w/2).toFixed(1)} ${(cy-h/2).toFixed(1)} ${w.toFixed(1)} ${h.toFixed(1)}`); }
+/* update 26: one brief: Disposals, Court Bail Offers and Upcoming Two Weeks are sections 6 to 8 */
+const WK_PARTS=[["disposals","Court disposals (including convictions)"],["bail","Court bail offers"],["upcoming","Upcoming two weeks court appearances"]];
+function wkParts(sel){ const r=$("p-weekly"); if(!r||!r.querySelector(".wtoc")) return; const inc=WK_PARTS.filter(([k])=>sel.includes(k)), wrap=$("paperwrap");
+  wrap.classList.toggle("brief-mode",inc.length>0&&sel.includes("weekly"));
+  let n=5; r.querySelectorAll(".wtoc .wtr[data-k]").forEach(tr=>{ const on=sel.includes(tr.dataset.k); tr.style.display=on?"":"none"; if(on) tr.querySelector("em").textContent=++n; });
+  /* section heading on each part, used when printed inside the brief */
+  n=5; WK_PARTS.forEach(([k,t])=>{ const el=$("p-"+k); if(!el) return; let h=el.querySelector(":scope > .inbrief"); if(!h){ h=document.createElement("div"); h.className="wsh inbrief"; el.insertBefore(h,el.firstChild); } h.textContent=sel.includes(k)?`${++n}. ${t}`:t; });
+  /* page numbers: the weekly sections, then each part on its own pages */
+  const vis=[]; const show=el=>{ vis.push([el,el.style.display]); if(getComputedStyle(el).display==="none") el.style.display="block"; };
+  show(r); let pg=3; r.querySelectorAll(".wsec").forEach((sec,i)=>{ const b=r.querySelector(`.wtoc [data-tp="${i}"]`); if(b) b.textContent=pg; pg+=Math.max(1,Math.ceil((sec.offsetHeight-4)/965)); });
+  WK_PARTS.forEach(([k],j)=>{ const b=r.querySelector(`.wtoc [data-tp="${5+j}"]`), el=$("p-"+k); if(!el||!sel.includes(k)){ return; } show(el); if(b) b.textContent=pg; pg+=Math.max(1,Math.ceil((el.offsetHeight-4)/1056)); });
+  vis.forEach(([el,d])=>el.style.display=d); }
+/* page numbers for the contents: each section starts on a new page; 10.05 in of content per Letter page */
+function wkToc(root){ if(!root||!root.querySelector(".wtoc")) return; const was=root.style.display; if(getComputedStyle(root).display==="none") root.style.display="block";
+  const PH=965; let pg=3; root.querySelectorAll(".wsec").forEach((sec,i)=>{ const b=root.querySelector(`.wtoc [data-tp="${i}"]`); if(b) b.textContent=pg; pg+=Math.max(1,Math.ceil((sec.offsetHeight-4)/PH)); });
+  root.style.display=was; }
 
 /* ---------------- Wire up ---------------- */
 function init(){
