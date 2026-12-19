@@ -2243,7 +2243,8 @@ function buildRows(aoa, h, map){
     if(!o.courtIn && o.parish) o.courtIn=String(o.parish);
     o.dateN=toDn(o.date,order); o.ncdN=toDn(o.ncd,order); o.tsN=toTs(o.ts);
     if(o.dateN==null) continue;
-    if(idCol>=0 && o.tsN!=null){ const v=r[idCol]; if(v!=null && String(v).trim()!=="") o._rid=String(v).trim(); } /* update 13: the response Id alone, so an edited response replaces the old copy (the newest submit time wins) */
+    if(idCol>=0 && o.tsN!=null){ const v=r[idCol]; if(v!=null && String(v).trim()!=="") o._rid=String(v).trim(); }
+    { const cm=/\s*\[Office correction · replaces entry ([^\]\s]+)\]\s*/.exec(String(o.ploCmt||"")); if(cm){ o._corrOf=o._rid; o._rid=cm[1]; o.officeCorr=true; o.ploCmt=String(o.ploCmt).replace(cm[0]," ").trim(); } } /* update 19: office correction replaces the original */ /* update 13: the response Id alone, so an edited response replaces the old copy (the newest submit time wins) */
     for(const k of Object.keys(o)) if(typeof o[k]==="number" && !/N$/.test(k) && !DATE_FIELDS.includes(k) && k!=="ts") o[k]=String(o[k]);
     o.unit=unitName(o.ioDiv);
     o.disposed = String(o.disposal||"").trim()!=="";
@@ -3799,7 +3800,7 @@ function openMatter(ri){
   const vics=[...new Set(m.rows.map(x=>x.victim).filter(Boolean))].join("\n");
   let h=`<div class="mc-head"><div><div class="mc-kicker">Matter card · ${esc(m.unit||"")}${m.units&&m.units.length>1?` <span class="pill x">transferred from ${esc(m.units.filter(u=>low(u)!==low(m.unit)).join(", "))}</span>`:""}</div><h2>${esc(L.accused||"")} ${flagHtml(r._pk)}</h2><div class="mc-sub">${br(m.offences)}</div></div><div style="text-align:right">${statusPill(m)}<div class="mc-days">${days} day${days===1?"":"s"} ${m.disposed?"to disposal":"open"}</div></div></div>
   <div class="mc-kv">${kv("First entry",fmt.dmy(m.first))}${kv("Last appearance",fmt.dmy(L.dateN)+" · "+(L.courtIn||""))}${kv("Next court date",L.ncdN!=null&&!m.disposed?fmt.dmy(L.ncdN)+(L.ncdN<T?" (passed)":""):"")}${kv("Latest status",L.status)}${kv("Victim(s)",vics)}${kv("Investigator",(L.io||"")+(L.ioSec?" · "+L.ioSec:""))}${kv("Co-accused",L.coAcc)}${kv("Attorney",L.lawyer)}${kv("Calling",L.calling)}${kv("Bail conditions",L.bailInfo?(L.bailInfo+(L.station?" · report to "+L.station:"")):"")}${kv("Outstanding",outEntities(L).join(", ")+(blankish(L.outstanding)?"":" "+L.outstanding))}${m.disposed?kv("Disposal",(m.dispRow.disposal||"")+(m.dispRow.dispDetails?" — "+m.dispRow.dispDetails:"")):""}</div>
-  <h3 class="mc-h">Appearances (${m.rows.length})</h3><div class="mc-tl">${m.rows.map(x=>`<div class="ev${x.disposed?" d":""}"><i></i><div class="ev-d">${fmt.dmy(x.dateN)}</div><div class="ev-b"><b>${esc(x.court||"Appearance")}</b>${x.disposal?` · <b>${esc(x.disposal)}</b>`:""} <span class="mut">at ${esc(x.courtIn||"")}${x.judge?" · "+esc(x.judge):""}</span><div class="mut">${[x.status,x.ioPres,x.adjReason?"Adjourned: "+x.adjReason:"",x.ncdN!=null?"Next: "+fmt.dmy(x.ncdN):""].filter(Boolean).map(esc).join(" · ")}</div>${x.judgeCmt||x.ploCmt?`<div class="cm">${x.judgeCmt?"<b>Judge:</b> "+br(x.judgeCmt):""}${x.judgeCmt&&x.ploCmt?"<br>":""}${x.ploCmt?"<b>PLO:</b> "+br(x.ploCmt):""}</div>`:""}<div class="by">Recorded by ${esc(x.entry||x.plo||"")}${tsTxt(x)?" · "+esc(tsTxt(x)):""}${AUTH.user&&(AUTH.user.r==="plo"||AUTH.user.r==="admin")?` · <a href="#" class="noprint" data-fix="${x._i}">&#9998; Correct this entry</a>`:""}</div></div></div>`).join("")}</div>`;
+  <h3 class="mc-h">Appearances (${m.rows.length})</h3><div class="mc-tl">${m.rows.map(x=>`<div class="ev${x.disposed?" d":""}"><i></i><div class="ev-d">${fmt.dmy(x.dateN)}</div><div class="ev-b"><b>${esc(x.court||"Appearance")}</b>${x.disposal?` · <b>${esc(x.disposal)}</b>`:""} <span class="mut">at ${esc(x.courtIn||"")}${x.judge?" · "+esc(x.judge):""}</span><div class="mut">${[x.status,x.ioPres,x.adjReason?"Adjourned: "+x.adjReason:"",x.ncdN!=null?"Next: "+fmt.dmy(x.ncdN):""].filter(Boolean).map(esc).join(" · ")}</div>${x.judgeCmt||x.ploCmt?`<div class="cm">${x.judgeCmt?"<b>Judge:</b> "+br(x.judgeCmt):""}${x.judgeCmt&&x.ploCmt?"<br>":""}${x.ploCmt?"<b>PLO:</b> "+br(x.ploCmt):""}</div>`:""}<div class="by">Recorded by ${esc(x.entry||x.plo||"")}${tsTxt(x)?" · "+esc(tsTxt(x)):""}${x.officeCorr?" · corrected by the Office of the Chief PLO":""}${AUTH.user&&(AUTH.user.r==="plo"||AUTH.user.r==="admin")?` · <a href="#" class="noprint" data-fix="${x._i}">&#9998; Correct this entry</a>`:""}</div></div></div>`).join("")}</div>`;
   if(others.length) h+=`<h3 class="mc-h">Other matters under this name (${others.length})</h3><table class="utbl"><thead><tr><th>Division</th><th>Offence</th><th>First</th><th>Last seen</th><th>Status</th></tr></thead><tbody>${others.map(o=>`<tr><td>${esc(o.unit)}${low(o.unit)!==low(m.unit)?' <span class="pill x">other division</span>':""}</td><td><a href="#" data-ri="${o.lastRow._i}">${esc(String(o.offences).split(/\r?\n/)[0].slice(0,80))}</a></td><td>${fmt.dmy(o.first)}</td><td>${fmt.dmy(o.last)}</td><td>${statusPill(o)}</td></tr>`).join("")}</tbody></table><p class="hint">Matched on the accused's name only. Open the person profile to confirm or dismiss the match.</p>`;
   if(m.rows.length===1&&!m.disposed&&!L.newCase){ const ack=lsGet(ackKey(m),""); h+=`<div class="gap noprint"><b>Only one appearance is recorded for this matter.</b> The result "${esc(L.court||"")}" shows it was already before the court, so earlier appearances were probably not entered. The portal treats this entry as the starting point: record the next appearance and the history continues from here.${ack?`<br><i>Marked on this computer: earlier appearances weren't recorded (${esc(ack)}).</i>`:`<div style="margin-top:6px"><button class="btn ghost sm" id="mcAck">Mark: earlier appearances weren't recorded</button></div>`}</div>`; }
   h+=`<div class="mc-act noprint">${m.disposed?"":`<button class="btn sm" id="mcRec" title="Opens the Microsoft form with this matter's details already filled in">&#9998; Record next appearance</button>`}${p?`<button class="btn ghost sm" data-pk="${esc(p.pk)}">Person profile</button>`:""}<button class="btn ghost sm" id="mcPrint">Print this matter</button></div>${m.disposed?"":`<p class="hint noprint" style="text-align:right;margin:6px 0 0">The form opens in a new tab with the accused, offences, victim, investigator, division and court filled in. Check them, add the new court date, result and next date, then submit. The new entry appears here after the next reload.</p>`}`;
@@ -5124,7 +5125,12 @@ async function dfLatest(quiet){
   return true;
 }
 let DF_T=null;
-function dfWatch(){ clearInterval(DF_T); if(!DF.dir) return; DF_T=setInterval(()=>{ if(AUTH.user&&!S.loading&&document.visibilityState==="visible") dfLatest(true).then(ch=>{ if(ch) toast("New entries were added from the PLO data folder."); }); },5*60*1000); }
+let DF_LAST=Date.now();
+function dfWatch(){ clearInterval(DF_T); if(!DF.dir) return; dcShareLoad().then(ch=>{ if(ch) dcRefreshUi(); });
+  DF_T=setInterval(()=>{ if(!AUTH.user||S.loading||document.visibilityState!=="visible") return; const onDc=$("v-datechk")&&$("v-datechk").classList.contains("on");
+    if(!onDc&&Date.now()-DF_LAST<5*60*1000) return; DF_LAST=Date.now();
+    dfLatest(true).then(ch=>{ if(ch) toast("New entries were added from the PLO data folder."); }); dcShareLoad().then(ch=>{ if(ch) dcRefreshUi(); }); },60*1000); }
+function dcRefreshUi(){ try{ if($("v-datechk").classList.contains("on")) renderDc(); dcBadge(); }catch(e){} }
 /* admin: save the users file (put it in the PLO Reports Portal folder, replacing the old one) */
 function publishUsers(){ LOG("export","Saved the users file");
   const clean=USERS.map(({_i,...x})=>x);
@@ -5175,8 +5181,58 @@ function renderLatest(){
 
 /* ---------- 5. Correct an entry (Microsoft Forms "Allow respondents to edit their responses") ---------- */
 const FORMS_HOME="https://forms.office.com/";
+/* update 19: an administrator corrects an entry for the PLO. The form opens with every answer the PLO gave; the office
+   changes what is wrong and submits. A note in PLO Comments links it to the original, which it then replaces. */
+const FORM_ALLQ={ioPres:"ra13f1d5858394bf3b0b3704dcb08e8ee",status:"r09349c79708e4543b0947772f0a63e11",bailInfo:"r275526c99dff49e18a35c04a4c59ca9b",station:"r872020ba519946f29b303d9b4ca99d62",revoked:"r89fc33cd6f014231a39bc3a9f116bbe5",date:"r85c4f778696d492fa555ea9fa2e7b57e",court:"r29985b26698f4ffc91458b2ee6fd3685",transferTo:"r024b62ec4e044007a387dd8be1c74e67",method:"r9ecd8c0087c941c6899c634ef3a67daa",entity:"r13cca9108fb54493a0062dfdedc942cb",disposal:"rc08b7d2b9ea2424091d53e0cb56af962",dispDetails:"rd5a09104e4934c9ba08f75eca09f9e87",reason:"r701c153a74d9466a884255e411ad2781",judge:"r42ee02900e9b4797a2007932e3ae991c",judgeCmt:"r9b48132512504437b617aaa607ff2855",lawyer:"r114740337aac4ceba615b72b1458cd34",ncd:"r49f4dbd94e9b42f591edbe7d822079f6",adjReason:"r3c9e784f4dd644929e65888db384c119",ioNeeded:"r0ec450520d8442c68bdbce2e43616636",outEntities:"rd59745ab1169427da9cf26463bc0426d",outstanding:"raa235018f58843ec94066f9a5a619f2b",ploCmt:"r534a687e68184a9bb250e540ecd967f5"};
+const FORM_MULTI=["cat","entity","outEntities"];
+function corrPloDiv(r){ const keys=Object.keys(FORM_PREFILL.plo), d=String(r.ploDiv||"").trim(); return keys.find(k=>low(k)===low(d))||(/^all mid|^mid|^hid/i.test(d)?"HID":/^all fnid/i.test(d)?"FNID HQ":"")||keys.find(k=>low(k)===low(r.unit))||""; }
+function corrUrl(r,skip){
+  const F=FORM_PREFILL, Q=F.q, A=FORM_ALLQ, p=[], skipped=[];
+  const add=(id,v,key)=>{ if(!id||v==null) return; if(Array.isArray(v)){ if(!v.length) return; p.push(id+"="+encodeURIComponent(JSON.stringify(JSON.stringify(v)))); return; } v=String(v).trim(); if(!v) return; if(skip&&key&&skip.includes(key)){ skipped.push([key,v]); return; } p.push(id+"="+encodeURIComponent(JSON.stringify(v))); };
+  const multi=v=>String(v||"").split(/;|\r?\n/).map(x=>x.trim()).filter(Boolean);
+  add(Q.year,r.dateN!=null?String(yearOf(r.dateN)):"");
+  const pd=corrPloDiv(r); add(Q.ploDiv,pd); if(pd&&F.plo[pd]) add(F.plo[pd],r.plo||r.entry);
+  const io=splitIo(r); add(Q.ioRank,r.ioRank||io.rank); add(Q.ioFirst,r.ioFirst||io.first); add(Q.ioSur,r.ioSur||io.sur);
+  add(Q.ioDiv,r.ioDiv); add(Q.ioSec,r.ioSec); add(A.ioPres,r.ioPres); add(Q.victim,r.victim);
+  add(Q.cat,multi(r.cat)); add(Q.offences,r.offences,"offences"); add(Q.accused,r.accused); add(Q.calling,r.calling); add(Q.coAcc,r.coAcc);
+  add(A.status,r.status); add(A.bailInfo,r.bailInfo,"bailInfo"); add(A.station,r.station); add(A.revoked,r.revoked);
+  add(A.date,r.dateN!=null?fmt.iso(r.dateN):""); add(A.court,r.court); add(A.transferTo,r.transferTo); add(A.method,r.method); add(A.entity,multi(r.entity));
+  add(A.disposal,r.disposal); add(A.dispDetails,r.dispDetails,"dispDetails"); add(A.reason,r.reason,"reason");
+  const ps=r.parish&&F.court[r.parish]?r.parish:parishOf(r.courtIn); add(Q.parish,ps); if(ps&&F.court[ps]) add(F.court[ps],r.courtIn);
+  add(A.judge,r.judge); add(A.judgeCmt,r.judgeCmt,"judgeCmt"); add(A.lawyer,r.lawyer); add(A.ncd,r.ncdN!=null?fmt.iso(r.ncdN):"");
+  add(A.adjReason,r.adjReason); add(A.ioNeeded,r.ioNeeded); add(A.outEntities,multi(r.outEntities)); add(A.outstanding,r.outstanding,"outstanding");
+  const note=`[Office correction · replaces entry ${r._rid}]`, pc=String(r.ploCmt||"").trim();
+  if(skip&&skip.includes("ploCmt")&&pc) skipped.push(["ploCmt",pc]);
+  add(A.ploCmt,(skip&&skip.includes("ploCmt")?"":pc+(pc?"\n":""))+note);
+  return {url:F.base+"?id="+F.id+"&"+p.join("&"),skipped};
+}
+const CORR_LONG=["judgeCmt","dispDetails","outstanding","reason","bailInfo","offences","ploCmt"];
+function corrLabel(k){ const f=FIELDS.find(x=>x[0]===k); return f?f[1]:k; }
+function adminCorrect(ri){
+  const r=S.rows[ri]; if(!r) return;
+  if(!r._rid){ toast("This entry has no response number, so a correction can't replace it. Send the details to the data team to fix in the file."); return; }
+  let res=corrUrl(r), skip=[];
+  for(const k of CORR_LONG){ if(res.url.length<=7000) break; skip.push(k); res=corrUrl(r,skip); }
+  LOG("matter",`Admin correction opened: ${r.accused||""} (${fmt.dmy(r.dateN)}), entry ${r._rid}`);
+  const w=window.open(res.url,"_blank"); if(w){ try{ w.opener=null; }catch(e){} }
+  const extra=res.skipped.length?`<div class="notice warn" style="margin:10px 0 0"><b>Too long to fill in automatically.</b> Copy these into the form yourself:${res.skipped.map(([k,v])=>`<div style="margin-top:6px"><b>${esc(corrLabel(k))}</b><textarea readonly style="width:100%;min-height:60px;font:inherit;font-size:12.5px">${esc(v)}</textarea></div>`).join("")}</div>`:"";
+  $("corrAdm").innerHTML=(w?`<div class="notice ok" style="margin:0">The form has opened in a new tab with this entry filled in.</div>`:`<div class="notice warn" style="margin:0">Your browser blocked the new tab. <a href="${esc(res.url)}" target="_blank" rel="noopener">Open the form</a></div>`)+extra;
+}
 function correctEntry(ri){
   const r=S.rows[ri]; if(!r) return; LOG("matter",`Correct entry: ${r.accused||""} (${fmt.dmy(r.dateN)})`);
+  if(AUTH.user&&AUTH.user.r==="admin"){
+    mOpen(`<h2 style="margin:0 0 4px">Correct an entry for the PLO</h2><p class="hint" style="margin:0 0 10px">${esc(r.accused||"")} · ${fmt.dmy(r.dateN)} · ${esc(r.courtIn||"")} · entered by ${esc(r.entry||r.plo||"")}${r.tsN?" on "+esc(tsText(r.tsN)):""}${r.officeCorr?" · already corrected by the office":""}</p>
+      <ol style="line-height:1.75;margin:0 0 12px 18px;padding:0;font-size:13.5px"><li>Click <b>Open the form with this entry filled in</b>. Every answer the PLO gave is already there.</li><li>Change only what is wrong (for example the date), go through to the end and click <b>Submit</b>.</li><li>Leave the line <b>[Office correction · replaces entry ${esc(r._rid||"")}]</b> at the end of <b>PLO Comments</b>. It tells the portal which entry to replace.</li><li>After the next update of the Live workbook, the corrected entry replaces this one everywhere in the portal.</li></ol>
+      <div class="notice info" style="margin:0 0 12px">Check each page as you go: answers the form no longer offers (for example a PLO who has left) are not filled in, so choose them again.</div>
+      <div class="row" style="gap:8px"><button class="btn" id="corrGo">Open the form with this entry filled in</button><button class="btn ghost" id="corrDone" style="display:none">&#10004; I've submitted the correction</button></div>
+      <div id="corrAdm" style="margin-top:10px"></div>`);
+    $("corrGo").onclick=()=>{ adminCorrect(ri); $("corrDone").style.display=""; };
+    $("corrDone").onclick=()=>{ const id=dcRid(r), st=dcStoreLocal(), p=dcProblems(r);
+      if(st[id]||p.length){ st[id]=st[id]||{t:Date.now(),d:r.dateN,n:r.ncdN,k:p,a:r.accused||"",e:r.entry||r.plo||"",u:r.unit||"",ts:r.tsN}; st[id].mk=(AUTH.user?AUTH.user.n:"")+" on "+fmt.dmy(todayDn()); delete st[id].ok; delete st[id].un; dcSave(st); }
+      LOG("matter",`Admin correction submitted: ${r.accused||""}, entry ${r._rid}`); mClose(); dcRefreshUi();
+      toast(p.length?"Marked as corrected. Date checks has gone down by one; it turns to a solid green tick when the corrected entry arrives.":"Thank you. The corrected entry replaces this one when it arrives."); };
+    return;
+  }
   const formUrl=FORM_PREFILL.base+"?id="+FORM_PREFILL.id, ms=isMsEntry(r);
   mOpen(`<h2 style="margin:0 0 4px">Correct an entry</h2><p class="hint" style="margin:0 0 10px">${esc(r.accused||"")} · ${fmt.dmy(r.dateN)} · ${esc(r.courtIn||"")} · entered by ${esc(r.entry||r.plo||"")}${r.tsN?" on "+esc(tsText(r.tsN)):""}</p>`+
     (ms?`<ol style="line-height:1.75;margin:0 0 12px 18px;padding:0;font-size:13.5px"><li>Click <b>Open my filled forms</b> below. Microsoft Forms opens in a new tab (you are already signed in with your JCF account).</li><li>Open the <b>Filled forms</b> tab and choose <b>Daily Court Appearance Logs</b>. Pick this entry (same accused and date).</li><li>Click <b>Edit response</b>, fix the answer, then click <b>Submit</b>.</li><li>The corrected entry replaces the old one in the portal after the next update of the Live workbook.</li></ol>
@@ -5324,8 +5380,26 @@ function mapLayout(to){
 const DC_KINDS=[["future","Appearance date in the future"],["wkend","Appearance date on a Saturday or Sunday"],["ncdwk","Next court date on a Saturday or Sunday"]];
 const DC={kinds:new Set(JSON.parse(lsGet("plo.dcKinds",'["future","wkend","ncdwk"]'))),status:"open",days:+lsGet("plo.dcDays","30")||30,sel:new Set()};
 const dcStoreKey="plo.dchk.v1";
-function dcStore(){ try{ return JSON.parse(lsGet(dcStoreKey,"{}"))||{}; }catch(e){ return {}; } }
-function dcSave(st){ const cut=Date.now()-120*86400000; for(const k of Object.keys(st)) if((st[k].t||0)<cut) delete st[k]; lsSet(dcStoreKey,JSON.stringify(st)); }
+function dcStoreLocal(){ try{ return JSON.parse(lsGet(dcStoreKey,"{}"))||{}; }catch(e){ return {}; } }
+const DCSH={marks:{},files:0,at:0}; /* update 20: marks shared by administrators */
+function dcOverlay(st){ for(const [id,m] of Object.entries(DCSH.marks)){ const s=st[id]; if(!s||s.un) continue; if(m.mk&&!s.mk&&!s.ok){ s.mk=m.mk; s._smk=1; } if(m.ok&&!s.ok){ s.ok=m.ok; s._sok=1; } } return st; }
+function dcStore(){ return dcOverlay(dcStoreLocal()); }
+function dcSave(st){ const cut=Date.now()-120*86400000; for(const k of Object.keys(st)){ const s=st[k]; if(s._smk){ delete s.mk; delete s._smk; } if(s._sok){ delete s.ok; delete s._sok; } if((s.t||0)<cut) delete st[k]; } lsSet(dcStoreKey,JSON.stringify(st)); dcShareWrite(st); }
+const dcShareName=()=>"Date check marks - "+String(AUTH.user?AUTH.user.u:"").replace(/[^a-z0-9._-]+/gi,"_")+".json";
+async function dcShareWrite(st){ try{
+  if(!DF.dir||!AUTH.user||AUTH.user.r!=="admin") return;
+  let p=await DF.dir.queryPermission({mode:"readwrite"}); if(p!=="granted") p=await DF.dir.requestPermission({mode:"readwrite"}); if(p!=="granted") return;
+  const mine={}; for(const [id,m] of Object.entries(DCSH.own||{})){ const s=st[id]; if(s&&s.un) continue; mine[id]=m; } /* keep marks made on another computer */
+  for(const [id,s] of Object.entries(st)){ if(s.mk||s.ok) mine[id]={mk:s.mk||"",ok:s.ok||"",t:s.t||0}; }
+  DCSH.own=mine;
+  const h=await DF.dir.getFileHandle(dcShareName(),{create:true}); const w=await h.createWritable(); await w.write(JSON.stringify({kind:"plo-date-check-marks",by:AUTH.user.u,saved:new Date().toISOString(),marks:mine})); await w.close();
+}catch(e){ console.warn("date check marks",e); } }
+async function dcShareLoad(){ try{
+  if(!DF.dir) return false; const all={}; let n=0;
+  for await (const [name,h] of DF.dir.entries()){ if(h.kind!=="file"||!/^date check marks - .+\.json$/i.test(name)) continue;
+    try{ const j=JSON.parse(await (await h.getFile()).text()); if(j&&j.kind==="plo-date-check-marks"&&j.marks){ n++; if(name===dcShareName()) DCSH.own=j.marks; for(const [id,m] of Object.entries(j.marks)){ const a=all[id]||(all[id]={}); if(m.mk&&!a.mk) a.mk=m.mk; if(m.ok&&!a.ok) a.ok=m.ok; } } }catch(e){} }
+  const changed=JSON.stringify(all)!==JSON.stringify(DCSH.marks); DCSH.marks=all; DCSH.files=n; DCSH.at=Date.now(); return changed;
+}catch(e){ return false; } }
 const dcRid=r=>r._rid||("k:"+keyOf(r));
 const DAYN=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 function dcProblems(r){ const out=[], T=todayDn(); if(r.dateN==null) return out;
@@ -5350,6 +5424,7 @@ function dcBuild(){
   const cutTs=T-DC.days+25569; let changed=false;
   for(const r of S.rows){ if(!r.tsN||r.tsN<cutTs) continue; const p=dcProblems(r); if(!p.length) continue; const id=dcRid(r); if(!st[id]){ st[id]={t:now,d:r.dateN,n:r.ncdN,k:p,a:r.accused||"",e:r.entry||r.plo||"",u:r.unit||"",ts:r.tsN}; changed=true; } else { const s=st[id]; const nk=[...new Set([...(s.k||[]),...p])]; if(nk.length!==(s.k||[]).length){ s.k=nk; changed=true; } } }
   if(changed) dcSave(st);
+  dcOverlay(st);
   const L=[];
   for(const [id,s] of Object.entries(st)){
     if((s.ts||0)<cutTs&&!(s.t>now-DC.days*86400000)) continue;
@@ -5388,9 +5463,9 @@ function renderDc(){
   box.querySelectorAll("[data-fix]").forEach(b=>b.onclick=()=>correctEntry(+b.dataset.fix));
   const upd=(id,f)=>{ const st=dcStore(); if(st[id]){ f(st[id]); dcSave(st); } renderDc(); dcBadge(); };
   const who=()=>(AUTH.user?AUTH.user.n:"")+" on "+fmt.dmy(todayDn());
-  box.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ LOG("matter","Date check marked fixed"); upd(b.dataset.mk,s=>s.mk=who()); toast("Marked as corrected. It turns to a solid green tick when the corrected entry arrives."); });
-  box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{ LOG("matter","Date check accepted as correct"); upd(b.dataset.ok,s=>s.ok=who()); });
-  box.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>upd(b.dataset.un,s=>{ delete s.mk; delete s.ok; }));
+  box.querySelectorAll("[data-mk]").forEach(b=>b.onclick=()=>{ LOG("matter","Date check marked fixed"); upd(b.dataset.mk,s=>{ s.mk=who(); delete s.un; }); toast("Marked as corrected. It turns to a solid green tick when the corrected entry arrives."); });
+  box.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{ LOG("matter","Date check accepted as correct"); upd(b.dataset.ok,s=>{ s.ok=who(); delete s.un; }); });
+  box.querySelectorAll("[data-un]").forEach(b=>b.onclick=()=>upd(b.dataset.un,s=>{ delete s.mk; delete s.ok; s.un=Date.now(); }));
   box.querySelectorAll("[data-sel]").forEach(c=>c.onchange=()=>{ if(c.checked) DC.sel.add(c.dataset.sel); else DC.sel.delete(c.dataset.sel); dcSelUi(); });
   const a=$("dcAll"); if(a) a.onchange=()=>{ L.filter(o=>o.r&&(o.status==="open"||o.status==="marked")).forEach(o=>a.checked?DC.sel.add(o.id):DC.sel.delete(o.id)); renderDc(); };
   dcSelUi(); lsSet("plo.dcSeen."+(AUTH.user?AUTH.user.u:""),String(Date.now()));
