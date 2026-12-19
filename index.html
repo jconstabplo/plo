@@ -1417,6 +1417,11 @@ table.wkt td,table.wkt th{text-align:center}table.wkt td:first-child{text-align:
 .brief-mode .paper .inbrief{display:block}
 .brief-mode #p-disposals .rh,.brief-mode #p-disposals .addr,.brief-mode #p-disposals .cc,.brief-mode #p-bail .rh,.brief-mode #p-bail .addr,.brief-mode #p-bail .cc,.brief-mode #p-upcoming .rh,.brief-mode #p-upcoming .addr,.brief-mode #p-upcoming .cc{display:none!important}
 .wtr em{font-style:normal}
+
+/* ===== update 28: phone pack chip for administrators ===== */
+#packChip{position:fixed;right:14px;bottom:14px;z-index:900;background:#0f2a5c;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;text-align:left;max-width:300px}
+#packChip small{display:block;font-weight:400;font-size:11.5px;opacity:.85;margin-top:2px}
+@media print{#packChip{display:none}}
 </style>
 </head>
 <body>
@@ -1435,7 +1440,7 @@ table.wkt td,table.wkt th{text-align:center}table.wkt td:first-child{text-align:
           <li>In OneDrive, open <b>Shared</b>, find the <b>PLO Reports Portal</b> folder, tap <b>&hellip;</b> and choose <b>Add shortcut to My files</b>.
             <a class="btn ghost" id="dfOpenOd" href="https://jcf1gov-my.sharepoint.com/personal/radcliffe_bromfield_jcf_gov_jm/Documents/PLO%20Reports%20Portal" target="_blank" rel="noopener">Open the PLO folder in OneDrive</a></li>
           <li>Come back here and tap <b>Choose the PLO files from OneDrive</b>. In the list that opens, choose <b>OneDrive</b> (Android: tap &#9776; then OneDrive; iPhone/iPad: tap <b>Browse</b>, then OneDrive), open <b>PLO Reports Portal</b> and select these files:
-            <div class="files">PLO Portal Users.plousers<br>PLO Past Cases 2021-2025.plo<br>Daily Court Appearance Logs - History 2026.xlsx<br>Daily Court Appearance Logs - Live.xlsx<br>PLO Portal Password Changes.xlsx</div></li>
+            <div class="files">PLO Portal Users.plousers<br>PLO Phone Pack.plz<br>PLO Past Cases 2021-2025.plo<br>PLO Portal Password Changes.xlsx</div><div style="font-size:12px;margin-top:4px">No <b>PLO Phone Pack.plz</b> in the folder? Choose the two <b>Daily Court Appearance Logs</b> workbooks instead (slower on small phones).</div></li>
         </ol>
         <div style="font-size:12px;color:#45506a">iPhone: no OneDrive under Browse? Tap <b>&hellip;</b> at the top, then <b>Edit</b>, and turn OneDrive on. Don't select the guides or videos; they are large and not needed.</div>
       </div>
@@ -2276,7 +2281,7 @@ function autoMap(headers){
   }
   return map;
 }
-function buildRows(aoa, h, map){
+function buildRows(aoa, h, map, forceOrder){
   const headers=aoa[h].map(x=>String(x).trim());
   const col={}; for(const k in map){ const i=headers.indexOf(map[k]); if(i>=0) col[k]=i; }
   // Microsoft Forms / raw Google layout: one "making entry" column per division and one "Court Appeared In" column per parish
@@ -2285,7 +2290,7 @@ function buildRows(aoa, h, map){
   const idCol=headers.findIndex(x=>norm(x)==="id");
   const firstOf=(r,cols)=>{ for(const i of cols){ const v=r[i]; if(v!=null&&String(v).trim()!=="") return String(v).trim(); } return ""; };
   const body=aoa.slice(h+1);
-  let order=$("dateOrder").value;
+  let order=forceOrder||$("dateOrder").value;
   if(order==="auto"){ const vals=[]; for(const r of body){ for(const f of DATE_FIELDS){ if(col[f]!=null) vals.push(r[col[f]]); } if(vals.length>4000) break; } order=detectOrder(vals); }
   const out=[];
   for(const r of body){
@@ -2343,8 +2348,76 @@ async function readWithProgress(f,onp){
   for(;;){ const {done,value}=await rd.read(); if(done) break; out.set(value,got); got+=value.length; if(performance.now()-last>120){ last=performance.now(); onp(got/f.size); await paint(); } }
   return got===f.size?out.buffer:out.slice(0,got).buffer;
 }
+/* ---- update 29: lighter workbook reader. Unzips the .xlsx and reads each sheet row by row, turning rows into entries in batches ---- */
+const LITE={on:true,last:""};
+function liteZip(u8){
+  const dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength); let e=u8.length-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50) e--; if(e<0) throw new Error("not a zip");
+  const n=dv.getUint16(e+10,true); let p=dv.getUint32(e+16,true); const ent={}; const td=new TextDecoder();
+  for(let i=0;i<n;i++){ if(dv.getUint32(p,true)!==0x02014b50) throw new Error("zip directory");
+    const m=dv.getUint16(p+10,true), cs=dv.getUint32(p+20,true), fl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true), off=dv.getUint32(p+42,true);
+    if(cs===0xFFFFFFFF||off===0xFFFFFFFF) throw new Error("zip64");
+    const name=td.decode(u8.subarray(p+46,p+46+fl)); p+=46+fl+el+cl;
+    const lo=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true); ent[name]={m,data:u8.subarray(lo,lo+cs)}; }
+  return ent;
+}
+function liteDec(x){ return x.indexOf("&")<0&&x.indexOf("_x")<0?x:x.replace(/_x([0-9A-Fa-f]{4})_/g,(a,h)=>String.fromCharCode(parseInt(h,16))).replace(/&#x([0-9a-fA-F]+);/g,(a,h)=>String.fromCodePoint(parseInt(h,16))).replace(/&#(\d+);/g,(a,d)=>String.fromCodePoint(+d)).replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"').replace(/&apos;/g,"'").replace(/&amp;/g,"&"); }
+async function liteChunks(z, onText){
+  if(z.m===0){ onText(new TextDecoder().decode(z.data),true); return; }
+  if(z.m!==8) throw new Error("zip method "+z.m);
+  const ds=new DecompressionStream("deflate-raw"), w=ds.writable.getWriter(), rd=ds.readable.getReader(), td=new TextDecoder();
+  const feed=(async()=>{ for(let i=0;i<z.data.length;i+=262144) await w.write(z.data.subarray(i,i+262144)); await w.close(); })();
+  for(;;){ const {done,value}=await rd.read(); if(done) break; onText(td.decode(value,{stream:true}),false); }
+  onText(td.decode(),true); await feed;
+}
+async function liteText(z){ let s=""; await liteChunks(z,t=>{ s+=t; }); return s; }
+async function liteRead(buf, prefer){
+  if(typeof DecompressionStream==="undefined") throw new Error("no DecompressionStream");
+  const u8=buf instanceof Uint8Array?buf:new Uint8Array(buf), ent=liteZip(u8), get=k=>ent[k];
+  if(!get("xl/workbook.xml")) throw new Error("no workbook part");
+  const wbx=await liteText(get("xl/workbook.xml")), rel=get("xl/_rels/workbook.xml.rels")?await liteText(get("xl/_rels/workbook.xml.rels")):"";
+  const tgt={}; rel.replace(/<Relationship\b[^>]*>/g,t=>{ const id=/\bId="([^"]+)"/.exec(t), tg=/\bTarget="([^"]+)"/.exec(t); if(id&&tg) tgt[id[1]]=tg[1]; return t; });
+  const sheets=[]; wbx.replace(/<sheet\b[^>]*>/g,t=>{ const nm=/\bname="([^"]*)"/.exec(t), id=/\br:id="([^"]+)"/.exec(t)||/\b[a-z0-9]+:id="([^"]+)"/i.exec(t); if(nm&&id&&tgt[id[1]]){ let pth=tgt[id[1]]; pth=pth.startsWith("/")?pth.slice(1):"xl/"+pth.replace(/^\.\//,""); sheets.push({name:liteDec(nm[1]),path:pth}); } return t; });
+  if(!sheets.length) throw new Error("no sheets listed");
+  const SS=[]; const sst=get("xl/sharedStrings.xml");
+  if(sst){ let carry=""; await liteChunks(sst,t=>{ carry+=t; let e; while((e=carry.indexOf("</si>"))>=0){ const st=carry.indexOf("<si"); let x=carry.slice(st,e); carry=carry.slice(e+5);
+      if(x.indexOf("<rPh")>=0) x=x.replace(/<rPh[\s\S]*?<\/rPh>/g,""); let v=""; x.replace(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g,(a,b)=>{ v+=b||""; return a; }); SS.push(liteDec(v)); } }); }
+  const colIdx=r=>{ let c=0; for(let i=0;i<r.length;i++){ const k=r.charCodeAt(i); if(k<65||k>90) break; c=c*26+k-64; } return c-1; };
+  let best=null;
+  for(const sh of sheets){
+    if(/criteria details|weekly report|upcoming|disposals|court bail/i.test(sh.name) && sh.name!==prefer) continue;
+    const z=get(sh.path); if(!z) continue;
+    const st={pre:[],h:-1,dead:false,header:null,map:null,order:null,batch:[],rows:[],n:0};
+    const flush=()=>{ if(!st.batch.length) return; const res=buildRows([st.header].concat(st.batch),0,st.map,st.order); if(!st.order) st.order=res.order; for(const o of res.rows) st.rows.push(o); st.batch=[]; };
+    const take=arr=>{ st.n++; if(st.dead) return;
+      if(st.h<0){ st.pre.push(arr); if(st.pre.length<4) return; st.h=findHeaderRow(st.pre); if(st.h<0){ st.dead=true; st.pre=[]; return; }
+        st.header=st.pre[st.h]; st.map=autoMap(st.header.map(x=>String(x).trim())); st.batch=st.pre.slice(st.h+1); st.pre=[]; return; }
+      st.batch.push(arr); if(st.batch.length>=2000) flush(); };
+    let carry="", c0=-1, head=true;
+    await liteChunks(z,t=>{ carry+=t;
+      if(head){ const d=/<dimension ref="\$?([A-Z]+)/.exec(carry); if(d||carry.indexOf("<sheetData")>=0){ head=false; c0=d?colIdx(d[1]):0; } else if(carry.length<65536) return; else { head=false; c0=0; } }
+      let e; while((e=carry.indexOf("</row>"))>=0){ const s0=carry.lastIndexOf("<row",e); const rx=carry.slice(s0,e); carry=carry.slice(e+6);
+        const arr=[]; let any=false, col=-1; const re=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let m;
+        while((m=re.exec(rx))){ const at=m[1], body=m[2]||""; const rr=/\br="\$?([A-Z]+)/.exec(at); col=rr?colIdx(rr[1]):col+1; if(!body) continue;
+          const ty=/\bt="([a-zA-Z]+)"/.exec(at), tt=ty?ty[1]:"n"; let v="";
+          if(tt==="inlineStr"){ let q=""; body.replace(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g,(a,b)=>{ q+=b||""; return a; }); v=liteDec(q); }
+          else { const k=/<v>([\s\S]*?)<\/v>/.exec(body); if(!k) continue; const raw=k[1];
+            if(tt==="s") v=SS[+raw]; else if(tt==="str") v=liteDec(raw); else if(tt==="b") v=raw==="1"; else if(tt==="e") v=""; else { const num=+raw; v=isNaN(num)?liteDec(raw):num; } }
+          if(v===undefined||v===null) v=""; const ci=col-c0; if(ci<0) continue; arr[ci]=v; if(v!=="") any=true; }
+        if(any){ for(let i=0;i<arr.length;i++) if(arr[i]===undefined) arr[i]=""; take(arr); } }
+      if(carry.length>4194304&&carry.indexOf("<row")<0) carry=carry.slice(-65536);
+    });
+    if(st.h<0&&!st.dead&&st.pre.length){ st.h=findHeaderRow(st.pre); if(st.h>=0){ st.header=st.pre[st.h]; st.map=autoMap(st.header.map(x=>String(x).trim())); st.batch=st.pre.slice(st.h+1); } }
+    if(st.h>=0){ flush(); const score=(sh.name===prefer?1e9:0)+st.n; if(!best||score>best.score) best={name:sh.name,score,map:st.map,set:{rows:st.rows,headers:st.header.map(x=>String(x).trim()),order:st.order||$("dateOrder").value}}; }
+  }
+  return best;
+}
 async function readWorkbookBuffer(buf, name, prefer, onStage){
   if(onStage){ onStage(0.05,"Opening "+name+" (large workbooks can take a few seconds)…"); await paint(); }
+  if(LITE.on){ try{ const t0=performance.now(); if(onStage){ onStage(0.2,"Reading "+name+" row by row…"); await paint(); }
+      const pick=await liteRead(buf,prefer);
+      if(pick){ S.mapping=pick.map; LITE.last=`light reader · ${name} · ${Math.round(performance.now()-t0)} ms`; return pick.set; }
+    }catch(e){ LITE.last="light reader skipped ("+(e.message||e)+")"; console.warn("Light reader fell back to the full reader:",e); } }
   const wb=XLSX.read(buf,{type:"array",cellDates:false,dense:true});
   if(onStage){ onStage(0.55,"Reading the response sheet in "+name+"…"); await paint(); }
   const pick=pickSheet(wb, prefer);
@@ -5101,7 +5174,7 @@ const USERS_FILE="PLO Portal Users.plousers";
 const DIR_OK=typeof window.showDirectoryPicker==="function";
 const DF={dir:null,usersFile:null,past:null,xlsx:[],files:null,name:"",liveLm:0};
 function usersInit(){ try{ const d=JSON.parse(localStorage.getItem("plo.usersDraft")||"null"); if(d&&d.base===sig(PORTAL_USERS)){ USERS=d.users; return; } }catch(e){} USERS=JSON.parse(JSON.stringify(PORTAL_USERS)); }
-function dfKind(name){ const l=String(name||"").toLowerCase(); if(l.startsWith("~$")||l.startsWith(".")) return ""; if(l.endsWith(".plousers")) return "users"; if(l.endsWith(".plo")) return "past"; if(/^daily court appearance logs - (live|history)/.test(l)&&/\.(xlsx|xlsm)$/.test(l)) return "xlsx"; if(/^plo portal password changes/.test(l)&&/\.xlsx$/.test(l)) return "pw"; return ""; }
+function dfKind(name){ const l=String(name||"").toLowerCase(); if(l.startsWith("~$")||l.startsWith(".")) return ""; if(l.endsWith(".plousers")) return "users"; if(l.endsWith(".plo")) return "past"; if(/^daily court appearance logs - (live|history)/.test(l)&&/\.(xlsx|xlsm)$/.test(l)) return "xlsx"; if(/^plo portal password changes/.test(l)&&/\.xlsx$/.test(l)) return "pw"; if(/^plo phone pack/.test(l)&&/\.plz$/.test(l)) return "pack"; return ""; }
 async function dfPerm(h,ask){ try{ if(!h.queryPermission) return true; let p=await h.queryPermission({mode:"read"}); if(p!=="granted"&&ask) p=await h.requestPermission({mode:"read"}); return p==="granted"; }catch(e){ return false; } }
 function dfMsg(html,cls){ const m=$("dfMsg"); if(!m) return; m.className="notice "+(cls||"info"); m.style.display=html?"block":"none"; m.innerHTML=html||""; }
 /* read the users file and show the sign-in form */
@@ -5171,12 +5244,13 @@ function restoreSession(){ try{ if(AUTH.user) return; const su=sessionStorage.ge
 /* after sign-in: load the workbooks and the past cases from the folder (or the chosen files) */
 async function dfLoadData(){
   const xs=[]; let past=null;
-  if(DF.files){ xs.push(...DF.files.xlsx); past=DF.files.past; }
+  if(DF.files){ xs.push(...DF.files.xlsx); past=DF.files.past;
+    if(DF.files.pack&&(document.body.classList.contains("phone-data")||!xs.length)&&!S.rows.length){ try{ if(await packLoad(DF.files.pack)) xs.length=0; }catch(e){ console.warn("phone pack",e); toast("The phone pack could not be opened; reading the workbooks instead."); } } }
   else { for(const h of DF.xlsx){ if(await dfPerm(h,false)) xs.push(await h.getFile()); } if(DF.past&&await dfPerm(DF.past,false)) past=await DF.past.getFile(); }
   if(!xs.length&&!past) return false;
   if(xs.length&&!S.rows.length){ S.rows=[]; S.headers=[]; S.sources=[]; await loadFiles(xs,"Loading the PLO data folder"); const lv=xs.find(f=>/ - live/i.test(f.name)); if(lv){ DF.liveLm=lv.lastModified; S.liveFile=lv; } }
-  if(past&&!PC.T){ while(S.loading) await sleep(200); try{ await pcLoadFile(past); }catch(e){} }
-  dfWatch(); return true;
+  if(past&&!PC.T){ if(isLight()){ DF.pastLazy=past; try{ statusShow(); }catch(e){} } else { while(S.loading) await sleep(200); try{ await pcLoadFile(past); }catch(e){} } }
+  dfWatch(); setTimeout(()=>packMaybe(),3000); return true;
 }
 /* newest entries: re-read the Live workbook from the folder (OneDrive keeps it up to date) */
 async function dfLiveHandle(){ if(!DF.dir) return null; try{ for await (const [name,h] of DF.dir.entries()){ if(h.kind==="file"&&/^daily court appearance logs - live/i.test(name)&&/\.xlsx$/i.test(name)) return h; } }catch(e){} return null; }
@@ -5195,7 +5269,7 @@ let DF_LAST=Date.now();
 function dfWatch(){ clearInterval(DF_T); if(!DF.dir) return; dcShareLoad().then(ch=>{ if(ch) dcRefreshUi(); });
   DF_T=setInterval(()=>{ if(!AUTH.user||S.loading||document.visibilityState!=="visible") return; const onDc=$("v-datechk")&&$("v-datechk").classList.contains("on");
     if(!onDc&&Date.now()-DF_LAST<5*60*1000) return; DF_LAST=Date.now();
-    dfLatest(true).then(ch=>{ if(ch) toast("New entries were added from the PLO data folder."); }); dcShareLoad().then(ch=>{ if(ch) dcRefreshUi(); }); },60*1000); }
+    dfLatest(true).then(ch=>{ if(ch){ toast("New entries were added from the PLO data folder."); packMaybe(); } }); dcShareLoad().then(ch=>{ if(ch) dcRefreshUi(); }); },60*1000); }
 function dcRefreshUi(){ try{ if($("v-datechk").classList.contains("on")) renderDc(); dcBadge(); }catch(e){} }
 /* admin: save the users file (put it in the PLO Reports Portal folder, replacing the old one) */
 function publishUsers(){ LOG("export","Saved the users file");
@@ -6165,7 +6239,7 @@ function statusShow(){
   const shortSpan=P&&isFinite(P.lo)?(P.lo===P.hi?String(P.lo):P.lo+"–"+String(P.hi).slice(2)):"";
   const cur=ys.slice(0,2).map(([y,c])=>`${y}: ${c.toLocaleString()} submission${c===1?"":"s"}`).join(" · ")+(ys.length>2?` · other years: ${ys.slice(2).reduce((a,x)=>a+x[1],0).toLocaleString()}`:"");
   if(!n&&!P){ el.textContent="No responses loaded"; side.textContent="No data loaded"; return; }
-  el.textContent=[n?cur:"",P?`${span}: ${P.n.toLocaleString()} records`:"",n?`data as of ${dataAsOf()}`:""].filter(Boolean).join(" · ");
+  el.textContent=[n?cur:"",P?`${span}: ${P.n.toLocaleString()} records`:(DF.pastLazy?"2021–2025 opens when needed":""),n?`data as of ${dataAsOf()}`:"",S.pack?`phone pack of ${new Date(S.pack.saved).toLocaleString("en-JM",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}`:""].filter(Boolean).join(" · ");
   el.title=`Court log entries loaded from the Live and History workbooks, counted by the year they were submitted${P?`, and ${P.n.toLocaleString()} past court appearance records for ${span} from the past cases file`:""}.`;
   side.textContent=[n&&ys.length?`${ys[0][0]}: ${ys[0][1].toLocaleString()}`:"",P?`${shortSpan}: ${P.n.toLocaleString()}`:""].filter(Boolean).join(" · ");
   side.title=el.title; $("dot").className="dot "+(n||P?"ok":"");
@@ -6230,7 +6304,7 @@ function wkToc(root){ if(!root||!root.querySelector(".wtoc")) return; const was=
    A phone or tablet file chooser can hand files over under another name. ===== */
 async function dfSniff(f){ const k=dfKind(f.name); if(k) return k;
   try{ const b=new Uint8Array(await f.slice(0,4).arrayBuffer());
-    if(b[0]===0x1f&&b[1]===0x8b) return "past";                       /* gzip: past cases file */
+    if(b[0]===0x1f&&b[1]===0x8b){ try{ const rd=f.slice(0,65536).stream().pipeThrough(new DecompressionStream("gzip")).getReader(); const {value}=await rd.read(); try{ rd.cancel(); }catch(e){} if(value&&new TextDecoder().decode(value.slice(0,40)).includes('"plo-phone-pack"')) return "pack"; }catch(e){} return "past"; } /* gzip: phone pack or past cases file */
     if(b[0]===0x50&&b[1]===0x4b){                                      /* zip: an Excel workbook */
       if(/password/i.test(f.name)) return "pw";
       if(f.size<3e6&&typeof XLSX!=="undefined"){ try{ const wb=XLSX.read(await f.arrayBuffer(),{type:"array",sheetRows:2}); const ws=wb.Sheets[wb.SheetNames[0]]; const h=(XLSX.utils.sheet_to_json(ws,{header:1})[0]||[]).map(x=>low(String(x))); if(h.includes("code")&&h.includes("username")) return "pw"; }catch(e){} }
@@ -6243,9 +6317,9 @@ async function dfUseInput(list){
   const fs=[...list], kinds=await Promise.all(fs.map(dfSniff)), of=k=>fs.filter((f,i)=>kinds[i]===k);
   const u=of("users").sort((a,b)=>b.lastModified-a.lastModified)[0];
   if(!u){ dfMsg(`The portal could not find <b>${esc(USERS_FILE)}</b> among the ${fs.length} ${fs.length===1?"file":"files"} you chose${fs.length?` (${fs.map(f=>esc(f.name)).join(", ")})`:""}. Choose it together with the other data files.`,"warn"); return; }
-  DF.dir=null; DF.name="chosen files"; DF.files={past:of("past")[0]||null,xlsx:of("xlsx")}; DF.past=null; DF.xlsx=[];
+  DF.dir=null; DF.name="chosen files"; DF.files={past:of("past")[0]||null,xlsx:of("xlsx"),pack:of("pack").sort((a,b)=>b.lastModified-a.lastModified)[0]||null}; DF.past=null; DF.xlsx=[];
   const pwi=of("pw").sort((a,b)=>b.lastModified-a.lastModified)[0];
-  dfMsg(`Found: ${[["users","users file"],["past","past cases"],["xlsx","court log workbooks"],["pw","password changes"]].map(([k,l])=>of(k).length?`${of(k).length>1?of(k).length+" ":""}${l}`:"").filter(Boolean).join(", ")}. Now sign in.`,"ok");
+  dfMsg(`Found: ${[["users","users file"],["pack","phone pack"],["past","past cases"],["xlsx","court log workbooks"],["pw","password changes"]].map(([k,l])=>of(k).length?`${of(k).length>1?of(k).length+" ":""}${l}`:"").filter(Boolean).join(", ")}. Now sign in.`,"ok");
   try{ await dfUseUsers(u,pwi||null); }catch(e){ dfMsg(esc(e.message),"err"); } }
 async function dfUseHandles(hs,ask){
   const files=[]; for(const h of hs){ if(!(await dfPerm(h,ask))) return false; files.push({h,f:await h.getFile()}); }
@@ -6256,6 +6330,53 @@ async function dfUseHandles(hs,ask){
   const pwx=of("pw").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0];
   try{ await dfUseUsers(u.f,pwx?pwx.f:null); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
   return true; }
+
+
+/* ===== update 28: phone pack and light mode =====
+   An administrator's portal, opened on a computer with the PLO Reports Portal folder, keeps a small compressed copy of the
+   case data in the folder ("PLO Phone Pack.plz"). Phones and tablets open it instead of the Excel workbooks, which need
+   far more memory to read. Light mode: on phones, tablets and low-memory devices the 2021-2025 file opens only when needed. */
+const PACK_NAME="PLO Phone Pack.plz", PACK={sig:"",busy:false,saved:null};
+function isLight(){ try{ if(document.body.classList.contains("phone-data")) return true; if(navigator.deviceMemory&&navigator.deviceMemory<=2) return true; }catch(e){} return false; }
+function packSig(){ let m=0; for(const r of S.rows) if(r.tsN>m) m=r.tsN; return S.rows.length+"|"+m+"|"+(S.updated||0); }
+function packBuild(){ const keys=new Set(); for(const r of S.rows) for(const k in r){ if(k[0]==="_"&&k!=="_rid"&&k!=="_corrOf") continue; const v=r[k]; if(v==null||typeof v==="string"||typeof v==="number"||typeof v==="boolean") keys.add(k); }
+  const K=[...keys], n=S.rows.length, cols={};
+  for(const k of K){ let t=""; for(const r of S.rows){ const v=r[k]; if(v==null) continue; t=typeof v; break; }
+    if(t==="number"){ cols[k]={t:"n",v:S.rows.map(r=>r[k]==null?null:r[k])}; }
+    else if(t==="boolean"){ cols[k]={t:"b",v:S.rows.map(r=>r[k]?1:0).join("")}; }
+    else { const map=new Map(), dict=[], idx=new Array(n); for(let i=0;i<n;i++){ const v=S.rows[i][k]; const s=v==null?"":String(v); let j=map.get(s); if(j===undefined){ j=dict.length; dict.push(s); map.set(s,j); } idx[i]=j; } cols[k]={t:"s",d:dict,i:idx}; } }
+  return {kind:"plo-phone-pack",v:1,saved:new Date().toISOString(),by:AUTH.user?AUTH.user.u:"",sig:packSig(),asOf:dataAsOf(),n,keys:K,headers:S.headers,cols}; }
+async function gzipText(t){ return await new Response(new Blob([t]).stream().pipeThrough(new CompressionStream("gzip"))).blob(); }
+async function packWrite(ask){ if(PACK.busy) return false; PACK.busy=true;
+  try{ if(!DF.dir||!AUTH.user||AUTH.user.r!=="admin"||!S.rows.length) return false;
+    let p=await DF.dir.queryPermission({mode:"readwrite"}); if(p!=="granted"&&ask) p=await DF.dir.requestPermission({mode:"readwrite"}); if(p!=="granted"){ packChip(true); return false; }
+    const blob=await gzipText(JSON.stringify(packBuild()));
+    const h=await DF.dir.getFileHandle(PACK_NAME,{create:true}); const w=await h.createWritable(); await w.write(blob); await w.close();
+    PACK.sig=packSig(); PACK.saved=new Date(); packChip(false); LOG("data",`Phone pack saved (${S.rows.length.toLocaleString()} entries, ${(blob.size/1048576).toFixed(1)} MB)`); return true;
+  }catch(e){ console.warn("phone pack",e); return false; } finally{ PACK.busy=false; } }
+async function packMaybe(){ try{ if(!DF.dir||!AUTH.user||AUTH.user.r!=="admin"||!S.rows.length||document.body.classList.contains("phone-data")) return; if(PACK.sig===packSig()) return;
+    /* skip if the pack in the folder already holds this data (another administrator saved it) */
+    if(!PACK.sig){ try{ const h=await DF.dir.getFileHandle(PACK_NAME); const f=await h.getFile(); const j=JSON.parse(await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text()); if(j&&j.sig===packSig()){ PACK.sig=j.sig; PACK.saved=new Date(j.saved); return; } }catch(e){} }
+    await packWrite(false); }catch(e){} }
+function packChip(on){ let c=$("packChip"); if(!on){ if(c) c.remove(); return; } if(c) return;
+  c=document.createElement("button"); c.id="packChip"; c.type="button"; c.innerHTML="&#128241; Update the phone pack<small>Allow the portal to save the phones' copy of the data in the folder</small>";
+  c.onclick=async()=>{ c.disabled=true; const ok=await packWrite(true); c.disabled=false; toast(ok?"Phone pack saved. Phones and tablets will now open quickly.":"The phone pack was not saved."); };
+  document.body.appendChild(c); }
+async function packLoad(f){ ldStart([f],"Opening the phone pack"); await paint();
+  const j=JSON.parse(await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  if(!j||j.kind!=="plo-phone-pack"||!Array.isArray(j.keys)) throw new Error("not a phone pack");
+  ldSet(60,"Preparing the entries…"); await paint();
+  const n=j.n, rows=new Array(n), C=j.keys.map(k=>[k,j.cols[k]]);
+  for(let i=0;i<n;i++){ const r={}; for(const [k,c] of C){ if(c.t==="s"){ const v=c.d[c.i[i]]; if(v!=="") r[k]=v; else if(k!=="_rid"&&k!=="_corrOf") r[k]=""; } else if(c.t==="n"){ const v=c.v[i]; if(v!=null) r[k]=v; } else r[k]=c.v.charCodeAt(i)===49; } rows[i]=r; }
+  S.rows=[]; S.headers=[]; S.sources=[]; S.pack={saved:j.saved,by:j.by};
+  const added=ingest([{rows,headers:j.headers||[]}],"phone pack");
+  ldDone(true,`<b>${added.toLocaleString()} entries ready</b> from the phone pack, saved ${esc(new Date(j.saved).toLocaleString("en-JM",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}))}.`);
+  if(S.rep||$("dFrom").value) setTimeout(()=>{ try{ generate(); }catch(e){} },50);
+  LOG("data",`Phone pack opened: ${added} entries`); return true; }
+/* light mode: open the 2021-2025 file when a page that needs it is opened */
+{ const _sv=showView; showView=function(v){ const r=_sv.apply(this,arguments);
+    try{ if(DF.pastLazy&&!PC.T&&["site","find","repeat","police","warr"].includes(v)){ const f=DF.pastLazy; DF.pastLazy=null; toast("Opening the 2021–2025 records…"); (async()=>{ while(S.loading) await sleep(200); try{ await pcLoadFile(f); _sv(v); }catch(e){} })(); } }catch(e){}
+    return r; }; }
 
 /* ---------------- Wire up ---------------- */
 function init(){
