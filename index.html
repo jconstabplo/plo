@@ -1364,6 +1364,22 @@ td:has(>.rh-x){white-space:nowrap}
 #dfPhone ol{margin:6px 0 4px 18px;padding:0}#dfPhone li{margin-bottom:6px}
 #dfPhone .btn{width:100%;justify-content:center;margin:6px 0 2px}
 #dfPhone .files{font-size:12px;background:#fff;border:1px solid #dde4f0;border-radius:6px;padding:6px 8px;margin-top:4px}
+
+/* ===== update 21: Date checks overview ===== */
+#dcOver .kpis{grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:12px}
+@media(max-width:1300px){#dcOver .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){#dcOver .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#dcOver .dco2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media(max-width:1000px){#dcOver .dco2{grid-template-columns:1fr}}
+#dcOver h3{margin:0 0 6px;font-size:14px;color:#0f2a5c}
+#dcOver table.dcop{width:100%;border-collapse:collapse;font-size:12.5px}
+#dcOver table.dcop th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.4px;color:#59637d;border-bottom:1px solid var(--line);padding:5px 6px}
+#dcOver table.dcop td{border-bottom:1px solid #eef1f6;padding:5px 6px}
+#dcOver table.dcop td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+#dcOver .bar{height:7px;border-radius:4px;background:#fde2e2;overflow:hidden;min-width:60px}#dcOver .bar i{display:block;height:100%;background:#d92d20}
+#dcOver .kindl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}#dcOver .kindl span{background:#f4f6fa;border:1px solid var(--line);border-radius:8px;padding:5px 9px;font-size:12px}
+#dcOver summary{cursor:pointer;font-weight:800;color:#0f2a5c;font-size:15px}
+@media print{ body.dco-print *{visibility:hidden} body.dco-print #dcOver, body.dco-print #dcOver *{visibility:visible} body.dco-print #dcOver{position:absolute;left:0;top:0;width:100%} body.dco-print #dcOver .noprint{display:none} }
 </style>
 </head>
 <body>
@@ -1621,6 +1637,9 @@ td:has(>.rh-x){white-space:nowrap}
         <div id="dcStat" style="margin-top:10px"></div>
         <p class="hint adm-only" style="margin:8px 0 0">Tick entries, then <b>Correction notice (PDF)</b> makes one page per PLO (save it as PDF) and <b>Email the PLO(s)</b> opens an Outlook email to each, ready for the PDF to be attached.</p>
       </div>
+      <div class="card" id="dcOver"><details id="dcOverD" open><summary>Overview <span class="hint" id="dcOverSub" style="font-weight:400"></span></summary>
+        <div style="display:flex;justify-content:flex-end;margin:-22px 0 6px" class="noprint"><button class="btn ghost sm" id="dcOverPrint">&#128438; Print overview</button></div>
+        <div id="dcOverBody"></div></details></div>
       <div class="card"><div id="dcBody" style="overflow:auto"></div><p class="hint" id="dcSummary" style="margin:8px 0 0"></p></div>
     </section>
 
@@ -5447,7 +5466,7 @@ function dcFiltered(){ const L=dcBuild().filter(o=>dcScopeOk(o)&&o.kinds.some(k=
   return F; }
 function dcIcon(st){ return st==="fixed"?'<span class="dci ok" title="Fixed">&#10004;</span>':st==="marked"?'<span class="dci mk" title="Marked as corrected">&#10004;</span>':st==="ok"?'<span class="dci acc" title="Accepted as correct">&#10004;</span>':st==="gone"?'<span class="dci gone" title="No longer in the data">&ndash;</span>':'<span class="dci bad" title="Not fixed">&#10008;</span>'; }
 function renderDc(){
-  const box=$("dcBody"); if(!box) return;
+  const box=$("dcBody"); if(!box) return; try{ renderDcOver(); }catch(e){ console.warn("overview",e); }
   if(!S.rows.length){ box.innerHTML=`<div class="empty">Load the responses first. Entries with dates to check show here as soon as they are loaded.</div>`; return; }
   const all=dcFiltered(), adm=AUTH.user&&AUTH.user.r==="admin";
   const cnt={open:0,marked:0,fixed:0,ok:0,gone:0}; all.forEach(o=>cnt[o.status]++);
@@ -5474,11 +5493,21 @@ function renderDc(){
 function dcSelUi(){ const n=DC.sel.size, b=$("dcNotice"), e=$("dcMail"); if(!b) return; b.disabled=!n; e.disabled=!n; b.textContent=n?`\u{1F5B6} Correction notice (PDF) for ${n} selected`:"\u{1F5B6} Correction notice (PDF)"; }
 /* correction notice: one page per PLO, ready to save as PDF and attach to an email */
 function dcGroups(){ const sel=(DC.list||[]).filter(o=>DC.sel.has(o.id)&&o.r); const g=new Map(); for(const o of sel){ const k=dcEmail(o.r)||low(o.r.entry||o.r.plo)||"(name not recorded)"; if(!g.has(k)) g.set(k,[]); g.get(k).push(o); } return [...g.values()]; }
-function dcNoticeHtml(){ const T=todayDn(), office=AUTH.user?AUTH.user.n:"";
-  return dcGroups().map(L=>{ const r0=L[0].r, u=dcUserFor(r0), name=r0.entry||r0.plo||(u&&u.n)||"", div=r0.ploDiv||r0.unit||"";
+function dcNoticeHtml(){ const T=todayDn(), office=AUTH.user?AUTH.user.n:"", G=dcGroups();
+  /* update 22: front page listing every PLO in the notice and how many entries each must correct */
+  const who=L=>{ const r0=L[0].r, u=dcUserFor(r0); return {n:r0.entry||r0.plo||(u&&u.n)||"",d:r0.ploDiv||r0.unit||""}; };
+  const tot=G.reduce((a,L)=>a+L.length,0);
+  const cover=G.length>1?`<section class="dcpage"><div class="dchd"><img src="${JCF_CREST}" alt=""><div><div class="dct">JAMAICA CONSTABULARY FORCE</div><div class="dcs">Office of the Chief Prosecution Liaison Officer · c/o CIB HQ</div><div class="dcti">Court Log Entries Needing Correction · Summary</div></div><img src="${SEAL_HI}" alt=""></div>
+      <table class="dcmeta"><tr><td><b>PLOs:</b> ${G.length} &nbsp; · &nbsp; <b>Entries to correct:</b> ${tot}</td><td style="text-align:right"><b>Date:</b> ${fmt.long(T)}</td></tr></table>
+      <p>Each PLO below has court log entries whose dates need to be corrected. Their own page, with the list of entries, follows this summary.</p>
+      <table class="dclist"><thead><tr><th style="width:36px">#</th><th>PLO</th><th>Division / formation</th><th style="text-align:right;width:150px">Entries to correct</th></tr></thead><tbody>${G.map((L,i)=>{ const w=who(L); return `<tr><td>${i+1}</td><td>${esc(w.n)}</td><td>${esc(w.d)}</td><td style="text-align:right;font-weight:800;color:#b42318">${L.length}</td></tr>`; }).join("")}<tr><td></td><td colspan="2" style="text-align:right;font-weight:800">Total</td><td style="text-align:right;font-weight:800">${tot}</td></tr></tbody></table>
+      <p>Please make these corrections within <b>24 hours</b>.</p>
+      <div class="dcsign"><div>${esc(office)}</div><div>For: Chief Prosecution Liaison Officer</div></div>
+      <div class="dcfoot">RESTRICTED – JCF OFFICIAL USE ONLY · Data Protection Act, 2020 (Jamaica) · Office of the Chief PLO · plo.cibhq@jcf.gov.jm</div></section>`:"";
+  return cover+G.map(L=>{ const r0=L[0].r, u=dcUserFor(r0), name=r0.entry||r0.plo||(u&&u.n)||"", div=r0.ploDiv||r0.unit||"";
     return `<section class="dcpage"><div class="dchd"><img src="${JCF_CREST}" alt=""><div><div class="dct">JAMAICA CONSTABULARY FORCE</div><div class="dcs">Office of the Chief Prosecution Liaison Officer · c/o CIB HQ</div><div class="dcti">Court Log Entries Needing Correction</div></div><img src="${SEAL_HI}" alt=""></div>
-      <table class="dcmeta"><tr><td><b>To:</b> ${esc(name)}${div?`, ${esc(div)}`:""}</td><td style="text-align:right"><b>Date:</b> ${fmt.long(T)}</td></tr></table>
-      <p>The court log entries below were checked by the Office of the Chief PLO and their dates need to be corrected. A date of appearance cannot be in the future, and courts do not normally sit on a Saturday or Sunday.</p>
+      <table class="dcmeta"><tr><td><b>To:</b> ${esc(name)}${div?`, ${esc(div)}`:""}</td><td style="text-align:right"><b>Date:</b> ${fmt.long(T)}</td></tr><tr><td colspan="2"><b>Entries to correct:</b> <span style="font-size:15px;font-weight:800;color:#b42318">${L.length}</span></td></tr></table>
+      <p>The ${L.length===1?"court log entry":L.length+" court log entries"} below ${L.length===1?"was":"were"} checked by the Office of the Chief PLO and ${L.length===1?"its date needs":"their dates need"} to be corrected. A date of appearance cannot be in the future, and courts do not normally sit on a Saturday or Sunday.</p>
       <table class="dclist"><thead><tr><th>#</th><th>Submitted</th><th>Accused</th><th>Court</th><th>Date entered</th><th>What needs correcting</th></tr></thead><tbody>${L.map((o,i)=>{ const r=o.r; return `<tr><td>${i+1}</td><td>${esc(tsText(r.tsN))}</td><td>${esc(r.accused||"")}<br><small>${esc(String(r.offences||"").split(/\r?\n/)[0].slice(0,60))}</small></td><td>${esc(r.courtIn||"")}</td><td>${fmt.dmy(r.dateN)}${r.ncdN!=null?`<br><small>Next: ${fmt.dmy(r.ncdN)}</small>`:""}</td><td>${o.kinds.map(k=>esc(dcWhat(k,r))).join("<br>")}</td></tr>`; }).join("")}</tbody></table>
       <p><b>What to do:</b> Sign in to the PLO Reports Portal and open <b>Date checks</b>. Click <b>&#9998; Correct</b> beside each entry. Microsoft Forms opens: choose <b>Filled forms</b>, open the entry, click <b>Edit response</b>, put in the right date and click <b>Submit</b>. Then click <b>&#10004; I've fixed it</b>. Each entry shows a green tick once the corrected entry is in the data.</p>
       <p>Please make these corrections within <b>24 hours</b>. If the date entered is in fact correct, reply to this email with the reason.</p>
@@ -5970,6 +5999,55 @@ function phoneSetup(){ if(!isPhoneLike()) return; document.body.classList.add("p
   new MutationObserver(()=>["dfPick","dfAgain","dfAgainFiles"].forEach(id=>{ const e=$(id); if(e&&e.style.display!=="none") e.style.setProperty("display","none","important"); })).observe($("dfConnect"),{subtree:true,attributes:true,attributeFilter:["style"]});
 }
 setTimeout(()=>{ try{ phoneSetup(); }catch(e){ console.warn("phone",e); } },0);
+
+
+/* ===== update 21: Date checks overview: totals, corrections to make by each PLO, and a chart by PLO division ===== */
+const DCO={chart:null};
+function dcoPloOf(o){ return String(o.r?(o.r.entry||o.r.plo):(o.s.e||"")).trim()||"Not stated"; }
+function dcoDivOf(o){ return String(o.r?(o.r.ploDiv||o.r.unit):(o.s.u||"")).trim()||"Not stated"; }
+function renderDcOver(){
+  const box=$("dcOverBody"); if(!box) return;
+  if(!S.rows.length){ box.innerHTML=""; $("dcOver").style.display="none"; return; } $("dcOver").style.display="";
+  const all=dcFiltered().filter(o=>o.status!=="gone"), T=todayDn(), adm=AUTH.user&&AUTH.user.r==="admin";
+  const c={open:0,marked:0,fixed:0,ok:0}; all.forEach(o=>{ if(c[o.status]!=null) c[o.status]++; });
+  const done=c.fixed+c.ok, rate=all.length?Math.round(done/all.length*100):0;
+  const openL=all.filter(o=>o.status==="open"), dOf=o=>o.r&&o.r.tsN?Math.floor(o.r.tsN-25569):(o.s.ts?Math.floor(o.s.ts-25569):T);
+  const oldest=openL.length?Math.max(...openL.map(o=>T-dOf(o))):0;
+  const tile=(l,v,sub,ic,bg)=>`<div class="kpi"><span>${l}</span><b>${v}</b><small>${sub}</small><i style="background:${bg}">${ic}</i></div>`;
+  const days=+$("dcDays").value||DC.days;
+  $("dcOverSub").textContent=`· entries submitted in the last ${days===365?"12 months":days+" days"}`;
+  /* by PLO */
+  const P=new Map(); for(const o of all){ const k=dcoPloOf(o); let x=P.get(k); if(!x){ x={n:k,div:dcoDivOf(o),open:0,marked:0,done:0,old:null}; P.set(k,x); } if(o.status==="open"){ x.open++; const d=dOf(o); if(x.old==null||d<x.old) x.old=d; } else if(o.status==="marked") x.marked++; else x.done++; }
+  const PL=[...P.values()].filter(x=>x.open||x.marked).sort((a,b)=>b.open-a.open||b.marked-a.marked||a.n.localeCompare(b.n));
+  const maxO=Math.max(1,...PL.map(x=>x.open));
+  /* by PLO division */
+  const D=new Map(); for(const o of all){ const k=dcoDivOf(o); let x=D.get(k); if(!x){ x={d:k,open:0,marked:0,done:0}; D.set(k,x); } if(o.status==="open") x.open++; else if(o.status==="marked") x.marked++; else x.done++; }
+  const DL=[...D.values()].sort((a,b)=>(b.open+b.marked)-(a.open+a.marked)||b.done-a.done||a.d.localeCompare(b.d));
+  /* by kind of problem (still to fix) */
+  const K={}; for(const o of all) if(o.status==="open"||o.status==="marked") for(const k of o.kinds) K[k]=(K[k]||0)+1;
+  box.innerHTML=`<div class="kpis">`+
+    tile("Needs fixing",c.open.toLocaleString(),"not corrected yet","&#10008;","#fde8e8")+
+    tile("Marked as corrected",c.marked.toLocaleString(),"waiting for the entry to arrive","&#10004;","#e9f7ef")+
+    tile("Fixed",c.fixed.toLocaleString(),"corrected entry has arrived","&#10004;","#e3f6ee")+
+    tile("Date was right",c.ok.toLocaleString(),"accepted by the office","&#10003;","#e6f2ff")+
+    tile("Done",rate+"%",`${done.toLocaleString()} of ${all.length.toLocaleString()} checked entries`,"&#37;","#fff4dc")+
+    tile("Oldest not fixed",openL.length?oldest+" day"+(oldest===1?"":"s"):"—",openL.length?"since it was submitted":"nothing waiting","&#9201;","#f1ecff")+
+  `</div><div class="dco2"><div><h3>Corrections to make by each PLO (${PL.length})</h3>`+
+    (PL.length?`<div style="max-height:360px;overflow:auto"><table class="dcop"><thead><tr><th>#</th><th>PLO</th><th>Division</th><th style="text-align:right">To fix</th><th></th><th style="text-align:right">Marked</th><th style="text-align:right">Fixed</th><th>Oldest</th><th class="noprint"></th></tr></thead><tbody>${PL.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.n)}</td><td>${esc(x.div)}</td><td class="n" style="color:#b42318">${x.open||""}</td><td><div class="bar"><i style="width:${Math.round(x.open/maxO*100)}%"></i></div></td><td class="n" style="color:#1f7a3f">${x.marked||""}</td><td class="n">${x.done||""}</td><td>${x.old!=null?fmt.dmy(x.old):""}</td><td class="noprint"><button class="btn ghost sm" data-dcop="${esc(x.n)}">Show</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty">&#10004; No PLO has corrections waiting.</div>`)+
+    `<div class="kindl">${DC_KINDS.filter(([k])=>K[k]).map(([k,l])=>`<span><b>${K[k]}</b> ${esc(l)}</span>`).join("")}</div>`+
+  `</div><div><h3>By PLO division</h3><div style="position:relative;height:${Math.max(160,DL.length*26+60)}px"><canvas id="dcoChart"></canvas></div></div></div>`;
+  box.querySelectorAll("[data-dcop]").forEach(b=>b.onclick=()=>{ $("dcQ").value=b.dataset.dcop; DC.status="open"; renderDc(); $("dcBody").scrollIntoView({behavior:"smooth",block:"start"}); });
+  if(typeof Chart!=="undefined"&&DL.length){ if(window.ChartDataLabels) Chart.register(window.ChartDataLabels); if(DCO.chart) try{ DCO.chart.destroy(); }catch(e){}
+    const lab={display:ctx=>!!ctx.dataset.data[ctx.dataIndex],color:"#fff",font:{size:11,weight:"bold"},formatter:v=>v};
+    DCO.chart=new Chart($("dcoChart"),{type:"bar",data:{labels:DL.map(x=>x.d),datasets:[
+      {label:"Needs fixing",data:DL.map(x=>x.open),backgroundColor:"#d92d20",borderRadius:3,maxBarThickness:20,datalabels:lab},
+      {label:"Marked as corrected",data:DL.map(x=>x.marked),backgroundColor:"#7cc79a",borderRadius:3,maxBarThickness:20,datalabels:{...lab,color:"#0b3d1f"}},
+      {label:"Fixed or right",data:DL.map(x=>x.done),backgroundColor:"#1f7a3f",borderRadius:3,maxBarThickness:20,datalabels:lab}]},
+      options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:"bottom",labels:{boxWidth:12,font:{size:11}}},datalabels:{anchor:"center",align:"center"},tooltip:{mode:"index",intersect:false}},
+        scales:{x:{stacked:true,beginAtZero:true,ticks:{precision:0,font:{size:10}},grid:{color:"#eef1f6"}},y:{stacked:true,grid:{display:false},ticks:{font:{size:11}}}}}}); }
+}
+function dcOverPrint(){ LOG("print","Date checks overview"); document.body.classList.add("dco-print"); const d=$("dcOverD"); const was=d.open; d.open=true; const back=()=>{ document.body.classList.remove("dco-print"); d.open=was; window.removeEventListener("afterprint",back); }; window.addEventListener("afterprint",back); setTimeout(()=>{ window.print(); setTimeout(back,1500); },150); }
+setTimeout(()=>{ try{ $("dcOverPrint").onclick=dcOverPrint; const d=$("dcOverD"); if(lsGet("plo.dcOver","1")==="0") d.open=false; d.addEventListener("toggle",()=>lsSet("plo.dcOver",d.open?"1":"0")); }catch(e){} },0);
 
 /* ---------------- Wire up ---------------- */
 function init(){
