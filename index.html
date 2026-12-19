@@ -2349,6 +2349,7 @@ function afterLoad(){ setTimeout(()=>{ try{ if(MAP.ui&&$("v-map").classList.cont
   $("dot").className="dot "+(n?"ok":"");
   $("statusTxt").textContent=n?`${n.toLocaleString()} responses · data as of ${dataAsOf()}`:"No responses loaded";
   $("sideStatus").textContent=n?`${n.toLocaleString()} responses`:"No data loaded";
+  try{ statusShow(); }catch(e){}
   $("needData").style.display=n?"none":"block";
   fillUnits(); renderSummary(); renderMapBox();
   try{ if(typeof pcRefresh==="function") pcRefresh(); }catch(e){}
@@ -6048,6 +6049,27 @@ function renderDcOver(){
 }
 function dcOverPrint(){ LOG("print","Date checks overview"); document.body.classList.add("dco-print"); const d=$("dcOverD"); const was=d.open; d.open=true; const back=()=>{ document.body.classList.remove("dco-print"); d.open=was; window.removeEventListener("afterprint",back); }; window.addEventListener("afterprint",back); setTimeout(()=>{ window.print(); setTimeout(back,1500); },150); }
 setTimeout(()=>{ try{ $("dcOverPrint").onclick=dcOverPrint; const d=$("dcOverD"); if(lsGet("plo.dcOver","1")==="0") d.open=false; d.addEventListener("toggle",()=>lsSet("plo.dcOver",d.open?"1":"0")); }catch(e){} },0);
+
+
+/* ===== update 23: top-right counter says what it counts: submissions by year submitted, plus the 2021-2025 records ===== */
+const STP={key:"",txt:""};
+function pastSpan(){ const T=PC.T; if(!T||!T.n) return null; const key=T.n+"";
+  if(STP.key!==key){ let lo=Infinity, hi=-Infinity; for(let i=0;i<T.n;i++){ const d=T.date[i]; if(d==null) continue; const y=yearOf(d); if(y<lo) lo=y; if(y>hi) hi=y; } STP.key=key; STP.lo=lo; STP.hi=hi; }
+  return {n:T.n,lo:STP.lo,hi:STP.hi}; }
+function statusShow(){
+  const n=S.rows.length, el=$("statusTxt"), side=$("sideStatus"); if(!el) return;
+  const by=new Map(); for(const r of S.rows){ const d=r.tsN?Math.floor(r.tsN-25569):r.dateN; if(d==null) continue; const y=yearOf(d); by.set(y,(by.get(y)||0)+1); } /* by year submitted */
+  const ys=[...by.entries()].sort((a,b)=>b[0]-a[0]); const P=pastSpan();
+  const span=P&&isFinite(P.lo)?(P.lo===P.hi?String(P.lo):P.lo+"–"+P.hi):"";
+  const shortSpan=P&&isFinite(P.lo)?(P.lo===P.hi?String(P.lo):P.lo+"–"+String(P.hi).slice(2)):"";
+  const cur=ys.slice(0,2).map(([y,c])=>`${y}: ${c.toLocaleString()} submission${c===1?"":"s"}`).join(" · ")+(ys.length>2?` · other years: ${ys.slice(2).reduce((a,x)=>a+x[1],0).toLocaleString()}`:"");
+  if(!n&&!P){ el.textContent="No responses loaded"; side.textContent="No data loaded"; return; }
+  el.textContent=[n?cur:"",P?`${span}: ${P.n.toLocaleString()} records`:"",n?`data as of ${dataAsOf()}`:""].filter(Boolean).join(" · ");
+  el.title=`Court log entries loaded from the Live and History workbooks, counted by the year they were submitted${P?`, and ${P.n.toLocaleString()} past court appearance records for ${span} from the past cases file`:""}.`;
+  side.textContent=[n&&ys.length?`${ys[0][0]}: ${ys[0][1].toLocaleString()}`:"",P?`${shortSpan}: ${P.n.toLocaleString()}`:""].filter(Boolean).join(" · ");
+  side.title=el.title; $("dot").className="dot "+(n||P?"ok":"");
+}
+{ const _pcl=pcLoadFile; pcLoadFile=async function(f){ const r=await _pcl.apply(this,arguments); try{ statusShow(); }catch(e){} return r; }; }
 
 /* ---------------- Wire up ---------------- */
 function init(){
