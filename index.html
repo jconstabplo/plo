@@ -1422,6 +1422,11 @@ table.wkt td,table.wkt th{text-align:center}table.wkt td:first-child{text-align:
 #packChip{position:fixed;right:14px;bottom:14px;z-index:900;background:#0f2a5c;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;text-align:left;max-width:300px}
 #packChip small{display:block;font-weight:400;font-size:11.5px;opacity:.85;margin-top:2px}
 @media print{#packChip{display:none}}
+
+/* ===== update 30: compact History chip ===== */
+#histChip{position:fixed;right:14px;bottom:78px;z-index:900;background:#0b5f3a;color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:800;font-size:13px;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer;text-align:left;max-width:300px}
+#histChip small{display:block;font-weight:400;font-size:11.5px;opacity:.85;margin-top:2px}
+@media print{#histChip{display:none}}
 </style>
 </head>
 <body>
@@ -1439,10 +1444,10 @@ table.wkt td,table.wkt th{text-align:center}table.wkt td:first-child{text-align:
           <li>Install the <b>Microsoft OneDrive</b> app and sign in with your JCF account.</li>
           <li>In OneDrive, open <b>Shared</b>, find the <b>PLO Reports Portal</b> folder, tap <b>&hellip;</b> and choose <b>Add shortcut to My files</b>.
             <a class="btn ghost" id="dfOpenOd" href="https://jcf1gov-my.sharepoint.com/personal/radcliffe_bromfield_jcf_gov_jm/Documents/PLO%20Reports%20Portal" target="_blank" rel="noopener">Open the PLO folder in OneDrive</a></li>
-          <li>Come back here and tap <b>Choose the PLO files from OneDrive</b>. In the list that opens, choose <b>OneDrive</b> (Android: tap &#9776; then OneDrive; iPhone/iPad: tap <b>Browse</b>, then OneDrive), open <b>PLO Reports Portal</b> and select these files:
-            <div class="files">PLO Portal Users.plousers<br>PLO Phone Pack.plz<br>PLO Past Cases 2021-2025.plo<br>PLO Portal Password Changes.xlsx</div><div style="font-size:12px;margin-top:4px">No <b>PLO Phone Pack.plz</b> in the folder? Choose the two <b>Daily Court Appearance Logs</b> workbooks instead (slower on small phones).</div></li>
+          <li>Come back here and tap <b>Choose the PLO files from OneDrive</b>. In the list that opens, choose <b>OneDrive</b> (Android: tap &#9776; then OneDrive; iPhone/iPad: tap <b>Browse</b>, then OneDrive), open <b>PLO Reports Portal</b> and <b>select every file in the folder</b>: touch and hold the first file until a tick shows, tap each of the other files so they all have a tick, then tap <b>Select</b>.
+</li>
         </ol>
-        <div style="font-size:12px;color:#45506a">iPhone: no OneDrive under Browse? Tap <b>&hellip;</b> at the top, then <b>Edit</b>, and turn OneDrive on. Don't select the guides or videos; they are large and not needed.</div>
+        <div style="font-size:12px;color:#45506a">iPhone: no OneDrive under Browse? Tap <b>&hellip;</b> at the top, then <b>Edit</b>, and turn OneDrive on. The folder holds only the portal's data files, so select them all.</div>
       </div>
       <button class="btn dfbig" id="dfAgain" style="display:none"></button>
       <button class="btn dfbig" id="dfAgainFiles" style="display:none">&#128194; Open the PLO data files I chose last time</button>
@@ -2370,6 +2375,8 @@ async function liteChunks(z, onText){
   for(;;){ const {done,value}=await rd.read(); if(done) break; onText(td.decode(value,{stream:true}),false); }
   onText(td.decode(),true); await feed;
 }
+/* values cut out of a big piece of sheet text keep that whole piece in memory; copy them so it can be freed */
+function liteOwn(x){ return typeof x==="string"&&x.length>12?(" "+x).slice(1):x; }
 async function liteText(z){ let s=""; await liteChunks(z,t=>{ s+=t; }); return s; }
 async function liteRead(buf, prefer){
   if(typeof DecompressionStream==="undefined") throw new Error("no DecompressionStream");
@@ -2381,7 +2388,7 @@ async function liteRead(buf, prefer){
   if(!sheets.length) throw new Error("no sheets listed");
   const SS=[]; const sst=get("xl/sharedStrings.xml");
   if(sst){ let carry=""; await liteChunks(sst,t=>{ carry+=t; let e; while((e=carry.indexOf("</si>"))>=0){ const st=carry.indexOf("<si"); let x=carry.slice(st,e); carry=carry.slice(e+5);
-      if(x.indexOf("<rPh")>=0) x=x.replace(/<rPh[\s\S]*?<\/rPh>/g,""); let v=""; x.replace(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g,(a,b)=>{ v+=b||""; return a; }); SS.push(liteDec(v)); } }); }
+      if(x.indexOf("<rPh")>=0) x=x.replace(/<rPh[\s\S]*?<\/rPh>/g,""); let v=""; x.replace(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g,(a,b)=>{ v+=b||""; return a; }); SS.push(liteOwn(liteDec(v))); } }); }
   const colIdx=r=>{ let c=0; for(let i=0;i<r.length;i++){ const k=r.charCodeAt(i); if(k<65||k>90) break; c=c*26+k-64; } return c-1; };
   let best=null;
   for(const sh of sheets){
@@ -2400,9 +2407,9 @@ async function liteRead(buf, prefer){
         const arr=[]; let any=false, col=-1; const re=/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g; let m;
         while((m=re.exec(rx))){ const at=m[1], body=m[2]||""; const rr=/\br="\$?([A-Z]+)/.exec(at); col=rr?colIdx(rr[1]):col+1; if(!body) continue;
           const ty=/\bt="([a-zA-Z]+)"/.exec(at), tt=ty?ty[1]:"n"; let v="";
-          if(tt==="inlineStr"){ let q=""; body.replace(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g,(a,b)=>{ q+=b||""; return a; }); v=liteDec(q); }
+          if(tt==="inlineStr"){ let q=""; body.replace(/<t\b[^>]*?(?:\/>|>([\s\S]*?)<\/t>)/g,(a,b)=>{ q+=b||""; return a; }); v=liteOwn(liteDec(q)); }
           else { const k=/<v>([\s\S]*?)<\/v>/.exec(body); if(!k) continue; const raw=k[1];
-            if(tt==="s") v=SS[+raw]; else if(tt==="str") v=liteDec(raw); else if(tt==="b") v=raw==="1"; else if(tt==="e") v=""; else { const num=+raw; v=isNaN(num)?liteDec(raw):num; } }
+            if(tt==="s") v=SS[+raw]; else if(tt==="str") v=liteOwn(liteDec(raw)); else if(tt==="b") v=raw==="1"; else if(tt==="e") v=""; else { const num=+raw; v=isNaN(num)?liteOwn(liteDec(raw)):num; } }
           if(v===undefined||v===null) v=""; const ci=col-c0; if(ci<0) continue; arr[ci]=v; if(v!=="") any=true; }
         if(any){ for(let i=0;i<arr.length;i++) if(arr[i]===undefined) arr[i]=""; take(arr); } }
       if(carry.length>4194304&&carry.indexOf("<row")<0) carry=carry.slice(-65536);
@@ -5174,7 +5181,7 @@ const USERS_FILE="PLO Portal Users.plousers";
 const DIR_OK=typeof window.showDirectoryPicker==="function";
 const DF={dir:null,usersFile:null,past:null,xlsx:[],files:null,name:"",liveLm:0};
 function usersInit(){ try{ const d=JSON.parse(localStorage.getItem("plo.usersDraft")||"null"); if(d&&d.base===sig(PORTAL_USERS)){ USERS=d.users; return; } }catch(e){} USERS=JSON.parse(JSON.stringify(PORTAL_USERS)); }
-function dfKind(name){ const l=String(name||"").toLowerCase(); if(l.startsWith("~$")||l.startsWith(".")) return ""; if(l.endsWith(".plousers")) return "users"; if(l.endsWith(".plo")) return "past"; if(/^daily court appearance logs - (live|history)/.test(l)&&/\.(xlsx|xlsm)$/.test(l)) return "xlsx"; if(/^plo portal password changes/.test(l)&&/\.xlsx$/.test(l)) return "pw"; if(/^plo phone pack/.test(l)&&/\.plz$/.test(l)) return "pack"; return ""; }
+function dfKind(name){ const l=String(name||"").toLowerCase(); if(l.startsWith("~$")||l.startsWith(".")) return ""; if(l.endsWith(".plousers")) return "users"; if(l.endsWith(".plo")) return "past"; if(/^daily court appearance logs - (live|history)/.test(l)&&/\.(xlsx|xlsm)$/.test(l)) return "xlsx"; if(/^plo portal password changes/.test(l)&&/\.xlsx$/.test(l)) return "pw"; if(/^plo phone pack/.test(l)&&/\.plz$/.test(l)) return "pack"; if(/^daily court appearance logs - history/.test(l)&&/\.plz$/.test(l)) return "hist"; return ""; }
 async function dfPerm(h,ask){ try{ if(!h.queryPermission) return true; let p=await h.queryPermission({mode:"read"}); if(p!=="granted"&&ask) p=await h.requestPermission({mode:"read"}); return p==="granted"; }catch(e){ return false; } }
 function dfMsg(html,cls){ const m=$("dfMsg"); if(!m) return; m.className="notice "+(cls||"info"); m.style.display=html?"block":"none"; m.innerHTML=html||""; }
 /* read the users file and show the sign-in form */
@@ -5188,13 +5195,13 @@ async function dfUseUsers(file,pwFile){
 }
 async function dfOpenDir(dir,ask){
   if(!(await dfPerm(dir,ask))){ dfConnectUI(); return false; }
-  const found={users:[],past:[],xlsx:[],pw:[]};
-  try{ for await (const [name,h] of dir.entries()){ if(h.kind!=="file") continue; const k=dfKind(name); if(k) found[k].push(h); } }
+  const found={users:[],past:[],xlsx:[],pw:[],pack:[],hist:[]};
+  try{ for await (const [name,h] of dir.entries()){ if(h.kind!=="file") continue; const k=dfKind(name); if(k&&found[k]) found[k].push(h); } }
   catch(e){ dfMsg("The folder could not be read: "+esc(e.message||e),"err"); return false; }
   if(!found.users.length){ dfMsg(`<b>${esc(USERS_FILE)}</b> is not in the folder <b>${esc(dir.name)}</b>. Choose the <b>PLO Reports Portal</b> folder (the one that holds the Live and History workbooks).`,"warn"); return false; }
   const newest=async hs=>{ let best=null, bf=null; for(const h of hs){ const f=await h.getFile(); if(!bf||f.lastModified>bf.lastModified){ best=h; bf=f; } } return {h:best,f:bf}; };
   const u=await newest(found.users);
-  DF.dir=dir; DF.name=dir.name; DF.past=found.past.length?(await newest(found.past)).h:null; DF.xlsx=found.xlsx; DF.files=null;
+  DF.dir=dir; DF.name=dir.name; DF.past=found.past.length?(await newest(found.past)).h:null; DF.xlsx=found.xlsx; DF.files=null; DF.hist=found.hist.length?(await newest(found.hist)).h:null;
   const pwf=found.pw.length?(await newest(found.pw)).f:null;
   try{ await dfUseUsers(u.f,pwf); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
   LOG("data",`Data folder opened: ${dir.name}`,{u:"",n:"",r:""});
@@ -5245,12 +5252,18 @@ function restoreSession(){ try{ if(AUTH.user) return; const su=sessionStorage.ge
 async function dfLoadData(){
   const xs=[]; let past=null;
   if(DF.files){ xs.push(...DF.files.xlsx); past=DF.files.past;
-    if(DF.files.pack&&(document.body.classList.contains("phone-data")||!xs.length)&&!S.rows.length){ try{ if(await packLoad(DF.files.pack)) xs.length=0; }catch(e){ console.warn("phone pack",e); toast("The phone pack could not be opened; reading the workbooks instead."); } } }
+    if(DF.files.pack&&!xs.some(f=>/ - live/i.test(f.name))&&!S.rows.length){ try{ if(await packLoad(DF.files.pack)) xs.length=0; }catch(e){ console.warn("phone pack",e); toast("The phone pack could not be opened; reading the workbooks instead."); } } }
   else { for(const h of DF.xlsx){ if(await dfPerm(h,false)) xs.push(await h.getFile()); } if(DF.past&&await dfPerm(DF.past,false)) past=await DF.past.getFile(); }
-  if(!xs.length&&!past) return false;
-  if(xs.length&&!S.rows.length){ S.rows=[]; S.headers=[]; S.sources=[]; await loadFiles(xs,"Loading the PLO data folder"); const lv=xs.find(f=>/ - live/i.test(f.name)); if(lv){ DF.liveLm=lv.lastModified; S.liveFile=lv; } }
+  let histDone=false;
+  if(!S.rows.length){ let hf=DF.files?DF.files.hist:null; if(!hf&&DF.hist){ try{ if(await dfPerm(DF.hist,false)) hf=await DF.hist.getFile(); }catch(e){} }
+    if(hf){ try{ const set=await histRead(hf); const same=xs.find(f=>set.src&&f.size===set.src.size), named=xs.find(f=>/ - history/i.test(f.name));
+        if(same||!named){ histDone=set; if(same) xs.splice(xs.indexOf(same),1); HIST.used=set.src; }
+        else { HIST.stale=true; ldClose(); } }catch(e){ console.warn("compact History",e); } } }
+  if(!xs.length&&!past&&!histDone) return false;
+  if(histDone&&!xs.length){ S.rows=[]; S.headers=[]; S.sources=[]; ingest([histDone],"History 2026 (compact)"); ldDone(true,`<b>${S.rows.length.toLocaleString()} responses loaded</b> from the compact History 2026 file.`); }
+  if(xs.length&&!S.rows.length){ S.rows=[]; S.headers=[]; S.sources=[]; await loadFiles(xs,"Loading the PLO data folder"); if(histDone){ ingest([histDone],"History 2026 (compact)"); try{ const el=$("ldSum"); if(el) el.innerHTML+=`<br>Plus ${histDone.rows.length.toLocaleString()} entries from the compact History 2026 file.`; }catch(e){} } const lv=xs.find(f=>/ - live/i.test(f.name)); if(lv){ DF.liveLm=lv.lastModified; S.liveFile=lv; } }
   if(past&&!PC.T){ if(isLight()){ DF.pastLazy=past; try{ statusShow(); }catch(e){} } else { while(S.loading) await sleep(200); try{ await pcLoadFile(past); }catch(e){} } }
-  dfWatch(); setTimeout(()=>packMaybe(),3000); return true;
+  dfWatch(); setTimeout(()=>packMaybe(),3000); setTimeout(()=>histChipCheck(),3500); return true;
 }
 /* newest entries: re-read the Live workbook from the folder (OneDrive keeps it up to date) */
 async function dfLiveHandle(){ if(!DF.dir) return null; try{ for await (const [name,h] of DF.dir.entries()){ if(h.kind==="file"&&/^daily court appearance logs - live/i.test(name)&&/\.xlsx$/i.test(name)) return h; } }catch(e){} return null; }
@@ -6304,7 +6317,7 @@ function wkToc(root){ if(!root||!root.querySelector(".wtoc")) return; const was=
    A phone or tablet file chooser can hand files over under another name. ===== */
 async function dfSniff(f){ const k=dfKind(f.name); if(k) return k;
   try{ const b=new Uint8Array(await f.slice(0,4).arrayBuffer());
-    if(b[0]===0x1f&&b[1]===0x8b){ try{ const rd=f.slice(0,65536).stream().pipeThrough(new DecompressionStream("gzip")).getReader(); const {value}=await rd.read(); try{ rd.cancel(); }catch(e){} if(value&&new TextDecoder().decode(value.slice(0,40)).includes('"plo-phone-pack"')) return "pack"; }catch(e){} return "past"; } /* gzip: phone pack or past cases file */
+    if(b[0]===0x1f&&b[1]===0x8b){ try{ const rd=f.slice(0,65536).stream().pipeThrough(new DecompressionStream("gzip")).getReader(); const {value}=await rd.read(); try{ rd.cancel(); }catch(e){} if(value){ const hd=new TextDecoder().decode(value.slice(0,40)); if(hd.includes('"plo-phone-pack"')) return "pack"; if(hd.includes('"plo-history-pack"')) return "hist"; } }catch(e){} return "past"; } /* gzip: phone pack or past cases file */
     if(b[0]===0x50&&b[1]===0x4b){                                      /* zip: an Excel workbook */
       if(/password/i.test(f.name)) return "pw";
       if(f.size<3e6&&typeof XLSX!=="undefined"){ try{ const wb=XLSX.read(await f.arrayBuffer(),{type:"array",sheetRows:2}); const ws=wb.Sheets[wb.SheetNames[0]]; const h=(XLSX.utils.sheet_to_json(ws,{header:1})[0]||[]).map(x=>low(String(x))); if(h.includes("code")&&h.includes("username")) return "pw"; }catch(e){} }
@@ -6317,16 +6330,16 @@ async function dfUseInput(list){
   const fs=[...list], kinds=await Promise.all(fs.map(dfSniff)), of=k=>fs.filter((f,i)=>kinds[i]===k);
   const u=of("users").sort((a,b)=>b.lastModified-a.lastModified)[0];
   if(!u){ dfMsg(`The portal could not find <b>${esc(USERS_FILE)}</b> among the ${fs.length} ${fs.length===1?"file":"files"} you chose${fs.length?` (${fs.map(f=>esc(f.name)).join(", ")})`:""}. Choose it together with the other data files.`,"warn"); return; }
-  DF.dir=null; DF.name="chosen files"; DF.files={past:of("past")[0]||null,xlsx:of("xlsx"),pack:of("pack").sort((a,b)=>b.lastModified-a.lastModified)[0]||null}; DF.past=null; DF.xlsx=[];
+  DF.dir=null; DF.name="chosen files"; DF.files={past:of("past")[0]||null,xlsx:of("xlsx"),pack:of("pack").sort((a,b)=>b.lastModified-a.lastModified)[0]||null,hist:of("hist").sort((a,b)=>b.lastModified-a.lastModified)[0]||null}; DF.past=null; DF.xlsx=[]; DF.hist=null;
   const pwi=of("pw").sort((a,b)=>b.lastModified-a.lastModified)[0];
-  dfMsg(`Found: ${[["users","users file"],["pack","phone pack"],["past","past cases"],["xlsx","court log workbooks"],["pw","password changes"]].map(([k,l])=>of(k).length?`${of(k).length>1?of(k).length+" ":""}${l}`:"").filter(Boolean).join(", ")}. Now sign in.`,"ok");
+  dfMsg(`Found: ${[["users","users file"],["pack","phone pack"],["hist","History 2026 (compact)"],["past","past cases"],["xlsx","court log workbooks"],["pw","password changes"]].map(([k,l])=>of(k).length?`${of(k).length>1?of(k).length+" ":""}${l}`:"").filter(Boolean).join(", ")}. Now sign in.`,"ok");
   try{ await dfUseUsers(u,pwi||null); }catch(e){ dfMsg(esc(e.message),"err"); } }
 async function dfUseHandles(hs,ask){
   const files=[]; for(const h of hs){ if(!(await dfPerm(h,ask))) return false; files.push({h,f:await h.getFile()}); }
   const kinds=await Promise.all(files.map(x=>dfSniff(x.f))), of=k=>files.filter((x,i)=>kinds[i]===k);
   const u=of("users").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0];
   if(!u){ dfMsg(`The portal could not find <b>${esc(USERS_FILE)}</b> among the files you chose (${files.map(x=>esc(x.f.name)).join(", ")}). Choose it together with the other data files.`,"warn"); return false; }
-  DF.dir=null; DF.name="chosen files"; DF.past=(of("past")[0]||{}).h||null; DF.xlsx=of("xlsx").map(x=>x.h); DF.files=null;
+  DF.dir=null; DF.name="chosen files"; DF.past=(of("past")[0]||{}).h||null; DF.xlsx=of("xlsx").map(x=>x.h); DF.files=null; DF.hist=(of("hist").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0]||{}).h||null;
   const pwx=of("pw").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0];
   try{ await dfUseUsers(u.f,pwx?pwx.f:null); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
   return true; }
@@ -6377,6 +6390,65 @@ async function packLoad(f){ ldStart([f],"Opening the phone pack"); await paint()
 { const _sv=showView; showView=function(v){ const r=_sv.apply(this,arguments);
     try{ if(DF.pastLazy&&!PC.T&&["site","find","repeat","police","warr"].includes(v)){ const f=DF.pastLazy; DF.pastLazy=null; toast("Opening the 2021–2025 records…"); (async()=>{ while(S.loading) await sleep(200); try{ await pcLoadFile(f); _sv(v); }catch(e){} })(); } }catch(e){}
     return r; }; }
+
+
+/* ===== update 30: compact History 2026 file =====
+   The History 2026 workbook no longer changes (the Google form is closed), so an administrator makes a compact copy of it once,
+   "Daily Court Appearance Logs - History 2026.plz". Phones and computers open it far faster and with far less memory.
+   If the workbook is ever changed, the portal notices (size and date differ) and reads the workbook instead. */
+const HIST={busy:false,used:null,stale:false};
+function histName(src){ return String(src||"Daily Court Appearance Logs - History 2026.xlsx").replace(/\.(xlsx|xlsm)$/i,"")+".plz"; }
+function colPack(rows){ const keys=new Set(); for(const r of rows) for(const k in r){ if(k[0]==="_"&&k!=="_rid"&&k!=="_corrOf") continue; const v=r[k]; if(v==null||typeof v==="string"||typeof v==="number"||typeof v==="boolean") keys.add(k); }
+  const K=[...keys], n=rows.length, cols={};
+  for(const k of K){ let t=""; for(const r of rows){ const v=r[k]; if(v==null) continue; t=typeof v; break; }
+    if(t==="number") cols[k]={t:"n",v:rows.map(r=>r[k]==null?null:r[k])};
+    else if(t==="boolean") cols[k]={t:"b",v:rows.map(r=>r[k]?1:0).join("")};
+    else { const map=new Map(), dict=[], idx=new Array(n); for(let i=0;i<n;i++){ const v=rows[i][k]; const x=v==null?"":String(v); let j=map.get(x); if(j===undefined){ j=dict.length; dict.push(x); map.set(x,j); } idx[i]=j; } cols[k]={t:"s",d:dict,i:idx}; } }
+  return {n,keys:K,cols}; }
+function colUnpack(j){ const n=j.n, rows=new Array(n), C=j.keys.map(k=>[k,j.cols[k]]);
+  for(let i=0;i<n;i++){ const r={}; for(const [k,c] of C){ if(c.t==="s"){ const v=c.d[c.i[i]]; if(v!=="") r[k]=v; else if(k!=="_rid"&&k!=="_corrOf") r[k]=""; } else if(c.t==="n"){ const v=c.v[i]; if(v!=null) r[k]=v; } else r[k]=c.v.charCodeAt(i)===49; } rows[i]=r; }
+  return rows; }
+async function histRead(f){ ldStart([f],"Opening the 2026 history (compact)"); await paint();
+  const j=JSON.parse(await new Response(f.stream().pipeThrough(new DecompressionStream("gzip"))).text());
+  if(!j||j.kind!=="plo-history-pack"||!Array.isArray(j.keys)) throw new Error("not a compact History file");
+  ldSet(60,`Preparing ${j.n.toLocaleString()} entries…`); await paint();
+  const rows=colUnpack(j); ldSet(90); return {rows,headers:j.headers||[],src:j.src||null}; }
+async function histFindXlsx(){ if(!DF.dir) return null; try{ for await (const [name,h] of DF.dir.entries()){ if(h.kind==="file"&&/^daily court appearance logs - history/i.test(name)&&/\.(xlsx|xlsm)$/i.test(name)) return h; } }catch(e){} return null; }
+async function histMake(){ if(HIST.busy) return false; HIST.busy=true;
+  try{ if(!DF.dir||!AUTH.user||AUTH.user.r!=="admin") { toast("Open the portal on a computer with the PLO Reports Portal folder to do this."); return false; }
+    let p=await DF.dir.queryPermission({mode:"readwrite"}); if(p!=="granted") p=await DF.dir.requestPermission({mode:"readwrite"}); if(p!=="granted"){ toast("The portal needs permission to save in the folder."); return false; }
+    const h=await histFindXlsx(); if(!h){ toast("The History 2026 workbook is not in the folder."); return false; }
+    const f=await h.getFile(); ldStart([f],"Making the compact History 2026 file"); await paint();
+    const buf=await readWithProgress(f,fr=>ldSet(fr*30,`Fetching ${f.name}…`)); const set=await readWorkbookBuffer(buf,f.name,undefined,(x,t)=>ldSet(30+x*50,t));
+    ldSet(85,`Packing ${set.rows.length.toLocaleString()} entries…`); await paint();
+    const body={kind:"plo-history-pack",v:1,saved:new Date().toISOString(),by:AUTH.user.u,src:{name:f.name,size:f.size,lm:f.lastModified},headers:set.headers||[],...colPack(set.rows)};
+    const blob=await gzipText(JSON.stringify(body)); const out=await DF.dir.getFileHandle(histName(f.name),{create:true}); const w=await out.createWritable(); await w.write(blob); await w.close();
+    ldDone(true,`<b>Compact History 2026 file saved</b>: ${set.rows.length.toLocaleString()} entries, ${(blob.size/1048576).toFixed(1)} MB (the workbook is ${(f.size/1048576).toFixed(1)} MB). The portal opens it from now on; the workbook stays as it is.`);
+    LOG("data",`Compact History 2026 file saved (${set.rows.length} entries)`); HIST.stale=false; histChip(false); return true;
+  }catch(e){ console.warn("compact History",e); try{ ldDone(false,"The compact History file was not saved: "+esc(e.message||e)); }catch(x){} return false; } finally{ HIST.busy=false; } }
+async function histChipCheck(){ try{ if(!DF.dir||!AUTH.user||AUTH.user.r!=="admin"||document.body.classList.contains("phone-data")) return;
+    const h=await histFindXlsx(); if(!h) return; if(HIST.used&&!HIST.stale) return;
+    histChip(true); }catch(e){} }
+function histChip(on){ let c=$("histChip"); if(!on){ if(c) c.remove(); return; } if(c) return;
+  c=document.createElement("button"); c.id="histChip"; c.type="button";
+  c.innerHTML=HIST.stale?"&#128230; Update the compact History 2026 file<small>The History 2026 workbook has changed since the compact copy was made</small>":"&#128230; Make the compact History 2026 file<small>Once only: phones and computers then open 2026 much faster</small>";
+  c.onclick=async()=>{ c.disabled=true; const ok=await histMake(); c.disabled=false; if(ok) toast("Compact History 2026 file saved in the folder."); };
+  document.body.appendChild(c); }
+
+
+/* ===== update 31: slim entries on phones =====
+   On a phone or tablet, a PLO keeps every entry of their own divisions in full. Entries of other divisions stay searchable
+   islandwide (Find a matter, Past cases, Repeat accused, Police officers) but without the long text fields, to save memory. */
+const SLIM_DROP=new Set(["judgeCmt","ploCmt","adjReason","outEntities","lawyer","judge","outstanding","method","entity","transferTo","asstPlo","ioNeeded","ioPres"]);
+const SLIM={on:false,n:0,keys:null};
+function slimActive(){ return !!(AUTH.user&&AUTH.user.r==="plo"&&document.body.classList.contains("phone-data")); }
+function slimKeep(r){ const u=AUTH.user; if(unitAllowed(r.unit)) return true; if((u.d||[]).some(d=>low(d)===low(r.ploDiv))) return true; if(u.e&&low(r.email)===low(u.e)) return true; return false; }
+function slimOthers(){ if(!slimActive()) return 0; let n=0; const R=S.rows;
+  for(let i=0;i<R.length;i++){ const r=R[i]; if(r._sl||slimKeep(r)) continue;
+    const o={}; for(const k in r){ if(!SLIM_DROP.has(k)) o[k]=r[k]; } o._sl=1; R[i]=o; n++; }
+  if(n){ SLIM.on=true; SLIM.n+=n; } return n; }
+{ const _ss=startSession; startSession=function(){ const out=_ss.apply(this,arguments); try{ if(slimOthers()) afterLoad(); }catch(e){} return out; }; }
+{ const _ing=ingest; ingest=function(){ const out=_ing.apply(this,arguments); try{ slimOthers(); }catch(e){ console.warn("slim",e); } return out; }; }
 
 /* ---------------- Wire up ---------------- */
 function init(){
