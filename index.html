@@ -5133,6 +5133,7 @@ async function dfPickDir(){
   catch(e){ if(e.name!=="AbortError") dfMsg("The folder could not be opened: "+esc(e.message||e),"err"); }
 }
 async function dfPickFiles(){
+  if(document.body.classList.contains("phone-data")){ $("dfFiles").click(); return; }
   if(FS_OK&&!LIMITED){ try{ const hs=await window.showOpenFilePicker({id:"plodatafiles",multiple:true,types:[{description:"PLO data files",accept:{"application/octet-stream":[".plousers",".plo"],"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet":[".xlsx",".xlsm"]}}]}); await kvSet("dataFiles",hs); await dfUseHandles(hs,true); return; }catch(e){ if(e.name==="AbortError") return; } }
   $("dfFiles").click();
 }
@@ -6088,7 +6089,8 @@ setTimeout(()=>{ try{ pwSetup(); }catch(e){ console.warn("password",e); } },0);
 
 
 /* ===== update 18: phones and tablets choose the files from OneDrive ===== */
-function isPhoneLike(){ const ua=navigator.userAgent||""; return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua)); }
+function isPhoneLike(){ const ua=navigator.userAgent||""; let coarse=false; try{ coarse=navigator.maxTouchPoints>0&&matchMedia("(pointer:coarse)").matches&&!matchMedia("(hover:hover)").matches; }catch(e){}
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua))||coarse; }
 function phoneSetup(){ if(!isPhoneLike()) return; document.body.classList.add("phone-data");
   const ph=$("dfPhone"); if(ph) ph.style.display="block";
   const n=document.querySelector("#dfConnect .notice.info"); if(n) n.innerHTML="<b>Connect to the PLO data.</b> The case data and the list of users are kept in the shared <b>PLO Reports Portal</b> folder on OneDrive, not in this page. On a phone or tablet you choose the files from OneDrive each time you open the portal.";
@@ -6222,6 +6224,38 @@ function wkParts(sel){ const r=$("p-weekly"); if(!r||!r.querySelector(".wtoc")) 
 function wkToc(root){ if(!root||!root.querySelector(".wtoc")) return; const was=root.style.display; if(getComputedStyle(root).display==="none") root.style.display="block";
   const PH=965; let pg=3; root.querySelectorAll(".wsec").forEach((sec,i)=>{ const b=root.querySelector(`.wtoc [data-tp="${i}"]`); if(b) b.textContent=pg; pg+=Math.max(1,Math.ceil((sec.offsetHeight-4)/PH)); });
   root.style.display=was; }
+
+
+/* ===== update 27: recognise the data files by what is inside them, not only by name.
+   A phone or tablet file chooser can hand files over under another name. ===== */
+async function dfSniff(f){ const k=dfKind(f.name); if(k) return k;
+  try{ const b=new Uint8Array(await f.slice(0,4).arrayBuffer());
+    if(b[0]===0x1f&&b[1]===0x8b) return "past";                       /* gzip: past cases file */
+    if(b[0]===0x50&&b[1]===0x4b){                                      /* zip: an Excel workbook */
+      if(/password/i.test(f.name)) return "pw";
+      if(f.size<3e6&&typeof XLSX!=="undefined"){ try{ const wb=XLSX.read(await f.arrayBuffer(),{type:"array",sheetRows:2}); const ws=wb.Sheets[wb.SheetNames[0]]; const h=(XLSX.utils.sheet_to_json(ws,{header:1})[0]||[]).map(x=>low(String(x))); if(h.includes("code")&&h.includes("username")) return "pw"; }catch(e){} }
+      return "xlsx"; }
+    if(b[0]===0x7b||b[0]===0x5b||b[0]===0xef){                          /* JSON: the users file */
+      if(f.size<5e6){ try{ const j=JSON.parse(await f.text()); if((j&&j.kind==="plo-portal-users")||(j&&Array.isArray(j.users))||Array.isArray(j)) return "users"; }catch(e){} } }
+  }catch(e){}
+  return ""; }
+async function dfUseInput(list){
+  const fs=[...list], kinds=await Promise.all(fs.map(dfSniff)), of=k=>fs.filter((f,i)=>kinds[i]===k);
+  const u=of("users").sort((a,b)=>b.lastModified-a.lastModified)[0];
+  if(!u){ dfMsg(`The portal could not find <b>${esc(USERS_FILE)}</b> among the ${fs.length} ${fs.length===1?"file":"files"} you chose${fs.length?` (${fs.map(f=>esc(f.name)).join(", ")})`:""}. Choose it together with the other data files.`,"warn"); return; }
+  DF.dir=null; DF.name="chosen files"; DF.files={past:of("past")[0]||null,xlsx:of("xlsx")}; DF.past=null; DF.xlsx=[];
+  const pwi=of("pw").sort((a,b)=>b.lastModified-a.lastModified)[0];
+  dfMsg(`Found: ${[["users","users file"],["past","past cases"],["xlsx","court log workbooks"],["pw","password changes"]].map(([k,l])=>of(k).length?`${of(k).length>1?of(k).length+" ":""}${l}`:"").filter(Boolean).join(", ")}. Now sign in.`,"ok");
+  try{ await dfUseUsers(u,pwi||null); }catch(e){ dfMsg(esc(e.message),"err"); } }
+async function dfUseHandles(hs,ask){
+  const files=[]; for(const h of hs){ if(!(await dfPerm(h,ask))) return false; files.push({h,f:await h.getFile()}); }
+  const kinds=await Promise.all(files.map(x=>dfSniff(x.f))), of=k=>files.filter((x,i)=>kinds[i]===k);
+  const u=of("users").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0];
+  if(!u){ dfMsg(`The portal could not find <b>${esc(USERS_FILE)}</b> among the files you chose (${files.map(x=>esc(x.f.name)).join(", ")}). Choose it together with the other data files.`,"warn"); return false; }
+  DF.dir=null; DF.name="chosen files"; DF.past=(of("past")[0]||{}).h||null; DF.xlsx=of("xlsx").map(x=>x.h); DF.files=null;
+  const pwx=of("pw").sort((a,b)=>b.f.lastModified-a.f.lastModified)[0];
+  try{ await dfUseUsers(u.f,pwx?pwx.f:null); }catch(e){ dfMsg(esc(e.message),"err"); return false; }
+  return true; }
 
 /* ---------------- Wire up ---------------- */
 function init(){
