@@ -12,9 +12,7 @@ self.addEventListener("fetch", (e) => {
   const key = main ? home : at;
   e.respondWith((async () => {
     try {
-      /* a network that neither answers nor refuses: after 6 seconds the saved page opens instead of a blank wait */
-      const kept = await caches.match(key), ask = fetch(at, { cache: "no-cache", credentials: "same-origin" });
-      const r = await (kept ? Promise.race([ask, new Promise((_, no) => setTimeout(() => no(new Error("slow")), 6000))]) : ask);
+      const r = await fetch(at, { cache: "no-cache", credentials: "same-origin" });
       if (!r.ok) { if (ver) return r; throw new Error("answer " + r.status); }
       const c = await caches.open(BOX), k = r.clone();
       e.waitUntil((async () => {
